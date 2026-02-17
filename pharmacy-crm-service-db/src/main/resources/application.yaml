@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: pharmacy-crm-service-db
+  liquibase:
+    enabled: true
