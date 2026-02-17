@@ -1,1 +1,0 @@
-# pharmacy-crm-service

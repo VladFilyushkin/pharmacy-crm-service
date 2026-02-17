@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: pharmacy-crm-service-impl
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: root
+  liquibase:
+    change-log: db.changelog-matser.yaml
