@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: v1/db-init-schema.sql
+
