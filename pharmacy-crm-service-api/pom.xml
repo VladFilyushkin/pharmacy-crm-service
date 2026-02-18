@@ -7,7 +7,7 @@
     <groupId>com.vladislav</groupId>
     <artifactId>pharmacy-crm-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <relativePath/> <!-- lookup parent from repository -->
+    <relativePath>../pom.xml</relativePath>
   </parent>
   <artifactId>pharmacy-crm-service-api</artifactId>
   <version>0.0.1-SNAPSHOT</version>
