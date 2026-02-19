@@ -27,7 +27,7 @@ public class PharmacyChain {
   @Column(name = "address", nullable = false)
   private String address;
   @Column(name = "locale", nullable = false)
-  private Boolean locale;
+  private Boolean locale = false;
   @Column(name = "short_name", nullable = false)
   private String shortName;
   @Column(name = "juridical_name", nullable = false)
