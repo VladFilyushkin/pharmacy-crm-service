@@ -6,4 +6,7 @@ spring:
     username: postgres
     password: root
   liquibase:
-    change-log: db.changelog-matser.yaml
+    change-log: db.changelog-master.yaml
+  jpa:
+    hibernate:
+      ddl-auto: none
