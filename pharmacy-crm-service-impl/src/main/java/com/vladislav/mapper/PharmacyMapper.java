@@ -10,7 +10,7 @@ import org.mapstruct.ReportingPolicy;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = "spring")
 public interface PharmacyMapper {
-
+  @Mapping(target = "id", ignore = true)
   @Mapping(source = "pharmacyRq.address", target = "address")
   @Mapping(source = "pharmacyRq.name", target = "name")
   @Mapping(source = "pharmacyRq.inn", target = "inn")
