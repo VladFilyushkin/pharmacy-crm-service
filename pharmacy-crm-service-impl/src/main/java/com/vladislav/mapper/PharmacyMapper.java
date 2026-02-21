@@ -4,32 +4,22 @@ import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
 import com.vladislav.entity.Pharmacy;
 import com.vladislav.entity.PharmacyChain;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.ReportingPolicy;
 
-@Component
-public class PharmacyMapper {
+@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = "spring")
+public interface PharmacyMapper {
 
-  public Pharmacy dtoToEntity(PharmacyRq pharmacyRq, PharmacyChain pharmacyChain) {
-    Pharmacy pharmacy = new Pharmacy();
-    pharmacy.setAddress(pharmacyRq.getAddress());
-    pharmacy.setName(pharmacyRq.getName());
-    pharmacy.setInn(pharmacyRq.getInn());
-    pharmacy.setCategory(pharmacyRq.getCategory());
-    pharmacy.setJuridicalForm(pharmacyRq.getJuridicalForm());
-    pharmacy.setPharmacyChain(pharmacyChain);
-    return pharmacy;
-  }
+  @Mapping(source = "pharmacyRq.address", target = "address")
+  @Mapping(source = "pharmacyRq.name", target = "name")
+  @Mapping(source = "pharmacyRq.inn", target = "inn")
+  @Mapping(source = "pharmacyRq.category", target = "category")
+  @Mapping(source = "pharmacyRq.juridicalForm", target = "juridicalForm")
+  @Mapping(source = "pharmacyChain", target = "pharmacyChain")
+  Pharmacy fromDtoToEntity(PharmacyRq pharmacyRq, PharmacyChain pharmacyChain);
 
-  public PharmacyRs entityToDto(Pharmacy pharmacy) {
-    PharmacyRs pharmacyRs = new PharmacyRs();
-    pharmacyRs.setAddress(pharmacy.getAddress());
-    pharmacyRs.setName(pharmacy.getName());
-    pharmacyRs.setInn(pharmacy.getInn());
-    pharmacyRs.setCategory(pharmacy.getCategory());
-    pharmacyRs.setJuridicalForm(pharmacy.getJuridicalForm());
-    pharmacyRs.setPharmacyChainId(pharmacy.getPharmacyChain().getId());
-    return pharmacyRs;
-
-  }
+  @Mapping(source = "pharmacyChain.id", target = "pharmacyChainId")
+  PharmacyRs fromEntityToDto(Pharmacy pharmacy);
 
 }

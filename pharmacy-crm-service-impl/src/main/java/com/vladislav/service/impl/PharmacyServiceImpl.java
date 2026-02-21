@@ -11,24 +11,27 @@ import com.vladislav.service.PharmacyService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+
 public class PharmacyServiceImpl implements PharmacyService {
 
   private final PharmacyRepository pharmacyRepository;
   private final PharmacyChainRepository pharmacyChainRepository;
   private final PharmacyMapper pharmacyMapper;
 
+  @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
     PharmacyChain pharmacyChain = pharmacyChainRepository.findById(
             pharmacyRq.getPharmacyChainId())
         .orElseThrow(() ->
             new EntityNotFoundException("Pharmacy Chain Not Found"));
 
-    Pharmacy pharmacy = pharmacyMapper.dtoToEntity(pharmacyRq, pharmacyChain);
+    Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain);
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
-    return pharmacyMapper.entityToDto(savedPharmacy);
+    return pharmacyMapper.fromEntityToDto(savedPharmacy);
   }
 
 }

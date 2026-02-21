@@ -14,9 +14,15 @@ import lombok.Setter;
 public class PharmacyChainRs {
 
   private String address;
+
   private Boolean locale;
+
   private String shortName;
+
   private String juridicalName;
+
   private String juridicalForm;
+
+  private String region;
 
 }

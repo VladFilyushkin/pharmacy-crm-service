@@ -15,10 +15,15 @@ import lombok.Setter;
 public class PharmacyRs {
 
   private String address;
+
   private String name;
+
   private Long inn;
+
   private String category;
+
   private String juridicalForm;
+
   private UUID pharmacyChainId;
 
 }

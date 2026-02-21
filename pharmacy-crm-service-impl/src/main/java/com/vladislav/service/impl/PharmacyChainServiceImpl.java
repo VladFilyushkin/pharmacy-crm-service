@@ -9,22 +9,25 @@ import com.vladislav.service.PharmacyChainService;
 import jakarta.persistence.EntityExistsException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+
 public class PharmacyChainServiceImpl implements PharmacyChainService {
 
   private final PharmacyChainRepository pharmacyChainRepository;
   private final PharmacyChainMapper pharmacyChainMapper;
 
-
-  public PharmacyChainRs save(PharmacyChainRq pharmacyChainRq){
+  @Transactional
+  public PharmacyChainRs save(PharmacyChainRq pharmacyChainRq) {
     pharmacyChainRepository.findByShortName(pharmacyChainRq.getShortName())
         .ifPresent(pharmacyChain -> {
           throw new EntityExistsException("Pharmacy chain already exists");
         });
-    PharmacyChain pharmacyChain = pharmacyChainMapper.dtoToEntity(pharmacyChainRq);
+    PharmacyChain pharmacyChain = pharmacyChainMapper.fromDtoToEntity(pharmacyChainRq);
     PharmacyChain savedPharmacyChain = pharmacyChainRepository.save(pharmacyChain);
-    return pharmacyChainMapper.entityToDto(savedPharmacyChain);
+    return pharmacyChainMapper.fromEntityToDto(savedPharmacyChain);
   }
+
 }

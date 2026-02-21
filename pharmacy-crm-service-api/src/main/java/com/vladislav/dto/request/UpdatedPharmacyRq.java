@@ -10,9 +10,13 @@ import lombok.NoArgsConstructor;
 public class UpdatedPharmacyRq {
 
   private String address;
+
   private String name;
+
   private Long inn;
+
   private String category;
+
   private String juridicalForm;
 
 }
