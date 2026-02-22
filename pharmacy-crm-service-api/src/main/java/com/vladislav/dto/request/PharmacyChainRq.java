@@ -1,0 +1,31 @@
+package com.vladislav.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class PharmacyChainRq {
+
+  @NotBlank(message = "Address can't be null")
+  private String address;
+
+  @NotNull(message = "Locale can't be null")
+  private Boolean locale;
+
+  @NotBlank(message = "Short name can't be null")
+  private String shortName;
+
+  @NotBlank(message = "Juridical name can't be null")
+  private String juridicalName;
+
+  @NotBlank(message = "Juridical form can't be null")
+  private String juridicalForm;
+
+  private String region;
+
+}

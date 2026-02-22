@@ -1,0 +1,28 @@
+package com.vladislav.dto.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Data
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class PharmacyChainRs {
+
+  private String address;
+
+  private Boolean locale;
+
+  private String shortName;
+
+  private String juridicalName;
+
+  private String juridicalForm;
+
+  private String region;
+
+}

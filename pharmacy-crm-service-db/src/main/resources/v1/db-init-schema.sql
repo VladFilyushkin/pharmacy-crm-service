@@ -11,7 +11,7 @@ CREATE TABLE pharmacy_chain
     juridical_form VARCHAR(8)   NOT NULL
 );
 
---changeset vladfilyushkin:20260219_table_pharmacy_chain_comments
+--changeset vladfilyushkin:20260219_table-pharmacy-chain-comments
 COMMENT ON TABLE pharmacy_chain IS 'Pharmacy chain';
 COMMENT ON COLUMN pharmacy_chain.id IS 'Unique identifier of the pharmacy chain';
 COMMENT ON COLUMN pharmacy_chain.address IS 'Legal address of the pharmacy chain';
