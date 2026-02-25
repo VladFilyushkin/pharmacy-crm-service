@@ -15,8 +15,8 @@ public class PharmacyChainControllerImpl implements PharmacyChainController {
 
 
   @Override
-  public List<PharmacyChainRq> getAll() {
-    return List.of();
+  public List<PharmacyChainRs> getAll() {
+    return pharmacyChainService.findAll();
   }
 
   @Override

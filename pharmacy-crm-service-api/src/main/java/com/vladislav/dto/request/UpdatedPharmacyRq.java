@@ -1,22 +1,29 @@
-package com.vladislav.dto.request;
+  package com.vladislav.dto.request;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+  import jakarta.validation.constraints.NotBlank;
+  import jakarta.validation.constraints.NotNull;
+  import lombok.AllArgsConstructor;
+  import lombok.Data;
+  import lombok.NoArgsConstructor;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
-public class UpdatedPharmacyRq {
+  @Data
+  @AllArgsConstructor
+  @NoArgsConstructor
+  public class UpdatedPharmacyRq {
 
-  private String address;
+    @NotBlank(message = "Address can't be null")
+    private String address;
 
-  private String name;
+    @NotBlank(message = "Name can't be null")
+    private String name;
 
-  private Long inn;
+    @NotNull(message = "Inn can't be null")
+    private Long inn;
 
-  private String category;
+    @NotBlank(message = "Category can't be null")
+    private String category;
 
-  private String juridicalForm;
+    @NotBlank(message = "Juridical form can't be null")
+    private String juridicalForm;
 
-}
+  }
