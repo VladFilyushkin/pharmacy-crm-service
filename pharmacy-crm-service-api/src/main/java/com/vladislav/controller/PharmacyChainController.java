@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public interface PharmacyChainController {
 
   @GetMapping("/get-all")
-  List<PharmacyChainRq> getAll();
+  List<PharmacyChainRs> getAll();
 
   @PostMapping("/save")
   PharmacyChainRs save(@RequestBody @Valid PharmacyChainRq pharmacyChainRq);

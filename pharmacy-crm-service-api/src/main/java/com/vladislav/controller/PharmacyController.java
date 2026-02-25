@@ -4,6 +4,7 @@ import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,13 +25,13 @@ public interface PharmacyController {
 
   @PutMapping("/update/{id}")
   PharmacyRs update(@PathVariable("id") UUID pharmacyId,
-      @RequestBody UpdatedPharmacyRq updatedPharmacyRq);
+      @Valid @RequestBody UpdatedPharmacyRq updatedPharmacyRq);
 
   @DeleteMapping("/delete/{id}")
   void delete(@PathVariable("id") UUID pharmacyId);
 
   @GetMapping("/get-pharmacy-by-chain/{pharmacyChainId}")
-  PharmacyRs getPharmacyByChain(@PathVariable("pharmacyChainId") UUID chainId);
+  List<PharmacyRs> getPharmacyByChain(@PathVariable("pharmacyChainId") UUID chainId);
 
 
 
