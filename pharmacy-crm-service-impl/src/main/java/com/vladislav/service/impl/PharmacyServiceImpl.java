@@ -1,5 +1,8 @@
 package com.vladislav.service.impl;
 
+import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_NOT_FOUND_MESSAGE;
+import static com.vladislav.constants.MessageConstant.PHARMACY_NOT_FOUND_MESSAGE;
+
 import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
@@ -21,55 +24,45 @@ import org.springframework.transaction.annotation.Transactional;
 
 public class PharmacyServiceImpl implements PharmacyService {
 
-  private static final String PHARMACY_NOT_FOUND_MESSAGE = "Pharmacy Not Found";
-
   private final PharmacyRepository pharmacyRepository;
   private final PharmacyChainRepository pharmacyChainRepository;
   private final PharmacyMapper pharmacyMapper;
 
   @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
-
     PharmacyChain pharmacyChain = pharmacyChainRepository.findById(
             pharmacyRq.getPharmacyChainId())
         .orElseThrow(() ->
-            new EntityNotFoundException("Pharmacy Chain Not Found"));
+            new EntityNotFoundException(PHARMACY_CHAIN_NOT_FOUND_MESSAGE));
     Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain);
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
     return pharmacyMapper.fromEntityToDto(savedPharmacy);
-
   }
 
   public PharmacyRs findById(UUID id) {
-
     Pharmacy pharmacy = pharmacyRepository.findById(id).orElseThrow(() ->
         new EntityNotFoundException(PHARMACY_NOT_FOUND_MESSAGE));
     return pharmacyMapper.fromEntityToDto(pharmacy);
-
   }
+
   @Transactional
   public PharmacyRs update(UUID id, UpdatedPharmacyRq pharmacyRq) {
-
     Pharmacy pharmacy = pharmacyRepository.findById(id).orElseThrow(() ->
         new EntityNotFoundException(PHARMACY_NOT_FOUND_MESSAGE));
     pharmacyMapper.updatePharmacyFromDto(pharmacyRq, pharmacy);
     return pharmacyMapper.fromEntityToDto(pharmacyRepository.save(pharmacy));
-
   }
+
   @Transactional
   public void delete(UUID id) {
-
     pharmacyRepository.findById(id).orElseThrow(() ->
         new EntityNotFoundException(PHARMACY_NOT_FOUND_MESSAGE));
     pharmacyRepository.deleteById(id);
-
   }
 
   public List<PharmacyRs> findByPharmacyChainId(UUID id) {
-
     List<Pharmacy> pharmaciesList = pharmacyRepository.findByPharmacyChainId(id);
     return  pharmacyMapper.fromEntityListToDtoList(pharmaciesList);
-
   }
 
 }
