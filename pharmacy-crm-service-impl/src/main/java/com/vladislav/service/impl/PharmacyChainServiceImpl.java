@@ -1,6 +1,6 @@
 package com.vladislav.service.impl;
 
-import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_IS_ALREADY_EXISTS;
+import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_IS_ALREADY_EXISTS_MESSAGE;
 
 import com.vladislav.dto.request.PharmacyChainRq;
 import com.vladislav.dto.response.PharmacyChainRs;
@@ -26,7 +26,8 @@ public class PharmacyChainServiceImpl implements PharmacyChainService {
   public PharmacyChainRs save(PharmacyChainRq pharmacyChainRq) {
     pharmacyChainRepository.findByShortName(pharmacyChainRq.getShortName())
         .ifPresent(pharmacyChain -> {
-          throw new EntityExistsException(PHARMACY_CHAIN_IS_ALREADY_EXISTS);
+          throw new EntityExistsException(String.format(PHARMACY_CHAIN_IS_ALREADY_EXISTS_MESSAGE,
+              pharmacyChain.getShortName()));
         });
     PharmacyChain pharmacyChain = pharmacyChainMapper.fromDtoToEntity(pharmacyChainRq);
     PharmacyChain savedPharmacyChain = pharmacyChainRepository.save(pharmacyChain);

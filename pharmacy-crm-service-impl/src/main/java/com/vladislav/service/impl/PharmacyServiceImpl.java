@@ -1,5 +1,8 @@
 package com.vladislav.service.impl;
 
+import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_NOT_FOUND_MESSAGE;
+import static com.vladislav.constants.MessageConstant.PHARMACY_NOT_FOUND_MESSAGE;
+
 import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
@@ -28,32 +31,37 @@ public class PharmacyServiceImpl implements PharmacyService {
   @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
     PharmacyChain pharmacyChain = pharmacyChainRepository.findById(
-            pharmacyRq.getPharmacyChainId())
-        .orElseThrow((NotFoundCrmException::new));
+            pharmacyRq.getPharmacyChainId()).orElseThrow(() ->
+            new NotFoundCrmException(String.format(PHARMACY_CHAIN_NOT_FOUND_MESSAGE, pharmacyRq.getPharmacyChainId())));
     Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain);
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
     return pharmacyMapper.fromEntityToDto(savedPharmacy);
   }
 
   public PharmacyRs findById(UUID id) {
-    Pharmacy pharmacy = pharmacyRepository.findById(id).orElseThrow(NotFoundCrmException::new);
+    Pharmacy pharmacy = pharmacyRepository.findById(id).orElseThrow(() ->
+        new NotFoundCrmException(String.format(PHARMACY_NOT_FOUND_MESSAGE, id)));
     return pharmacyMapper.fromEntityToDto(pharmacy);
   }
 
   @Transactional
   public PharmacyRs update(UUID id, UpdatedPharmacyRq pharmacyRq) {
-    Pharmacy pharmacy = pharmacyRepository.findById(id).orElseThrow(NotFoundCrmException::new);
+    Pharmacy pharmacy = pharmacyRepository.findById(id).orElseThrow(() ->
+        new NotFoundCrmException(String.format(PHARMACY_NOT_FOUND_MESSAGE, id)));
     pharmacyMapper.updatePharmacyFromDto(pharmacyRq, pharmacy);
     return pharmacyMapper.fromEntityToDto(pharmacyRepository.save(pharmacy));
   }
 
   @Transactional
   public void delete(UUID id) {
-    pharmacyRepository.findById(id).orElseThrow(NotFoundCrmException::new);
+    pharmacyRepository.findById(id).orElseThrow(() ->
+        new NotFoundCrmException(String.format(PHARMACY_NOT_FOUND_MESSAGE, id)));
     pharmacyRepository.deleteById(id);
   }
 
   public List<PharmacyRs> findByPharmacyChainId(UUID id) {
+    pharmacyChainRepository.findById(id).orElseThrow(() ->
+        new NotFoundCrmException(String.format(PHARMACY_CHAIN_NOT_FOUND_MESSAGE, id)));
     List<Pharmacy> pharmaciesList = pharmacyRepository.findByPharmacyChainId(id);
     return  pharmacyMapper.fromEntityListToDtoList(pharmaciesList);
   }
