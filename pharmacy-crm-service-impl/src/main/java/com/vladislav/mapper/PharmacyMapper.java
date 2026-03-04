@@ -5,6 +5,7 @@ import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
 import com.vladislav.entity.Pharmacy;
 import com.vladislav.entity.PharmacyChain;
+import com.vladislav.entity.PharmacyToken;
 import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -23,12 +24,18 @@ public interface PharmacyMapper {
   @Mapping(target = "pharmacyChain", source = "pharmacyChain")
   Pharmacy fromDtoToEntity(PharmacyRq pharmacyRq, PharmacyChain pharmacyChain);
 
-  @Mapping(source = "pharmacyChain.id", target = "pharmacyChainId")
+  @Mapping(target = "pharmacyChainId", source = "pharmacyChain.id")
   PharmacyRs fromEntityToDto(Pharmacy pharmacy);
 
   @Mapping(target = "id", ignore = true)
   void updatePharmacyFromDto(UpdatedPharmacyRq rq, @MappingTarget Pharmacy pharmacy);
 
   List<PharmacyRs> fromEntityListToDtoList(List<Pharmacy> pharmacyList);
+
+  @Mapping(target = "id", ignore = true)
+  @Mapping(target = "token", source = "token")
+  @Mapping(target = "expiredDate", expression = "java(java.time.LocalDate.now().plusDays(1))")
+  @Mapping(target = "pharmacy", source = "pharmacy")
+  PharmacyToken fromEntityToPharmacyToken(Pharmacy pharmacy, String token);
 
 }

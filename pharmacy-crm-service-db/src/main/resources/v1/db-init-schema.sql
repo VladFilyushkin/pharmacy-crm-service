@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset vladfilyushkin:20260218_add-table-pharmacy-chain
+--changeset vladfilyushkin:20260218_add_table_pharmacy_chain
 CREATE TABLE pharmacy_chain
 (
     id             UUID         NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -11,7 +11,7 @@ CREATE TABLE pharmacy_chain
     juridical_form VARCHAR(8)   NOT NULL
 );
 
---changeset vladfilyushkin:20260219_table-pharmacy-chain-comments
+--changeset vladfilyushkin:20260219_table_pharmacy_chain_comments
 COMMENT ON TABLE pharmacy_chain IS 'Pharmacy chain';
 COMMENT ON COLUMN pharmacy_chain.id IS 'Unique identifier of the pharmacy chain';
 COMMENT ON COLUMN pharmacy_chain.address IS 'Legal address of the pharmacy chain';
@@ -20,7 +20,7 @@ COMMENT ON COLUMN pharmacy_chain.short_name IS 'Short name of the pharmacy chain
 COMMENT ON COLUMN pharmacy_chain.juridical_name IS 'Full legal name of the pharmacy chain';
 COMMENT ON COLUMN pharmacy_chain.juridical_form IS 'Legal form of the organization';
 
---changeset vladfilyushkin:20260218_add-table-pharmacy
+--changeset vladfilyushkin:20260218_add_table_pharmacy
 CREATE TABLE pharmacy
 (
     id                 UUID         NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,

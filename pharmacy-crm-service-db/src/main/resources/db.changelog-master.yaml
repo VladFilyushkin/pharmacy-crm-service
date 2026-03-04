@@ -3,4 +3,6 @@ databaseChangeLog:
       file: v1/db-init-schema.sql
   - include:
      file: v1/alter-table-pharmacy-chain-add-field-region.sql
+  - include:
+      file: v1/create-table-pharmacy-token.sql
 
