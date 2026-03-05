@@ -4,10 +4,7 @@ import com.vladislav.controller.CredentialController;
 import org.springframework.cloud.openfeign.FeignClient;
 
 
-@FeignClient(
-    name = "${feign.name}" ,
-    url = "${feign.url}"
-)
+@FeignClient(name = "auth-service")
 public interface AuthServiceClient extends CredentialController {
 
 }
