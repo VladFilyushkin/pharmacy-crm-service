@@ -12,6 +12,7 @@ import com.vladislav.entity.PharmacyChain;
 import com.vladislav.entity.PharmacyToken;
 import com.vladislav.exception.NotFoundCrmException;
 import com.vladislav.mapper.PharmacyMapper;
+import com.vladislav.mapper.PharmacyTokenMapper;
 import com.vladislav.repository.PharmacyChainRepository;
 import com.vladislav.repository.PharmacyRepository;
 import com.vladislav.repository.PharmacyTokenRepository;
@@ -32,6 +33,7 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final PharmacyMapper pharmacyMapper;
   private final AuthServiceClient authServiceClient;
   private final PharmacyTokenRepository pharmacyTokenRepository;
+  private final PharmacyTokenMapper pharmacyTokenMapper;
 
   @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
@@ -41,8 +43,9 @@ public class PharmacyServiceImpl implements PharmacyService {
     Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain);
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
     String token = authServiceClient.getToken(savedPharmacy.getId());
-    PharmacyToken pharmacyToken = pharmacyMapper.fromEntityToPharmacyToken(savedPharmacy, token);
-    pharmacyTokenRepository.save(pharmacyToken);
+    PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token);
+    PharmacyToken savedPharmacyToken = pharmacyTokenRepository.save(pharmacyToken);
+    savedPharmacy.setPharmacyToken(savedPharmacyToken);
     return pharmacyMapper.fromEntityToDto(savedPharmacy);
   }
 

@@ -41,6 +41,11 @@
     <dependencies>
       <dependency>
         <groupId>com.vladislav</groupId>
+        <artifactId>auth-service-api</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.vladislav</groupId>
         <artifactId>pharmacy-crm-service-api</artifactId>
         <version>${project.version}</version>
       </dependency>

@@ -47,7 +47,8 @@ public class Pharmacy {
   @JoinColumn(name = "pharmacy_chain_id")
   private PharmacyChain pharmacyChain;
 
-  @OneToOne(mappedBy = "pharmacy")
+  @OneToOne(fetch =  FetchType.LAZY)
+  @JoinColumn(name = "pharmacy_token_id")
   private PharmacyToken  pharmacyToken;
 
 }
