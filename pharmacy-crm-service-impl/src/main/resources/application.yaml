@@ -10,3 +10,14 @@ spring:
   jpa:
     hibernate:
       ddl-auto: none
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 60000
+            readTimeout: 10000
+          auth-service:
+            url: http://localhost:8081
+            connectTimeout: 60000
+            readTimeout: 10000

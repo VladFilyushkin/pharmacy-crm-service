@@ -3,15 +3,19 @@ package com.vladislav.service.impl;
 import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_NOT_FOUND_MESSAGE;
 import static com.vladislav.constants.MessageConstant.PHARMACY_NOT_FOUND_MESSAGE;
 
+import com.vladislav.client.AuthServiceClient;
 import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
 import com.vladislav.entity.Pharmacy;
 import com.vladislav.entity.PharmacyChain;
+import com.vladislav.entity.PharmacyToken;
 import com.vladislav.exception.NotFoundCrmException;
 import com.vladislav.mapper.PharmacyMapper;
+import com.vladislav.mapper.PharmacyTokenMapper;
 import com.vladislav.repository.PharmacyChainRepository;
 import com.vladislav.repository.PharmacyRepository;
+import com.vladislav.repository.PharmacyTokenRepository;
 import com.vladislav.service.PharmacyService;
 import java.util.List;
 import java.util.UUID;
@@ -27,6 +31,9 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final PharmacyRepository pharmacyRepository;
   private final PharmacyChainRepository pharmacyChainRepository;
   private final PharmacyMapper pharmacyMapper;
+  private final AuthServiceClient authServiceClient;
+  private final PharmacyTokenRepository pharmacyTokenRepository;
+  private final PharmacyTokenMapper pharmacyTokenMapper;
 
   @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
@@ -35,6 +42,10 @@ public class PharmacyServiceImpl implements PharmacyService {
             new NotFoundCrmException(String.format(PHARMACY_CHAIN_NOT_FOUND_MESSAGE, pharmacyRq.getPharmacyChainId())));
     Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain);
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
+    String token = authServiceClient.getToken(savedPharmacy.getId());
+    PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token);
+    PharmacyToken savedPharmacyToken = pharmacyTokenRepository.save(pharmacyToken);
+    savedPharmacy.setPharmacyToken(savedPharmacyToken);
     return pharmacyMapper.fromEntityToDto(savedPharmacy);
   }
 

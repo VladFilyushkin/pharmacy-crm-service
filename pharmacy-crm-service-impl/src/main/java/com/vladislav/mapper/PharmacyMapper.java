@@ -23,7 +23,7 @@ public interface PharmacyMapper {
   @Mapping(target = "pharmacyChain", source = "pharmacyChain")
   Pharmacy fromDtoToEntity(PharmacyRq pharmacyRq, PharmacyChain pharmacyChain);
 
-  @Mapping(source = "pharmacyChain.id", target = "pharmacyChainId")
+  @Mapping(target = "pharmacyChainId", source = "pharmacyChain.id")
   PharmacyRs fromEntityToDto(Pharmacy pharmacy);
 
   @Mapping(target = "id", ignore = true)
