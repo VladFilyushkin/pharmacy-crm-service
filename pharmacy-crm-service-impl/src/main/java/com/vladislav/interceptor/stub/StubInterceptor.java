@@ -2,7 +2,6 @@ package com.vladislav.interceptor.stub;
 
 import java.io.IOException;
 import java.util.Map;
-import java.util.Map.Entry;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ClassPathResource;
@@ -26,11 +25,7 @@ public class StubInterceptor implements ClientHttpRequestInterceptor {
   @Override
   public ClientHttpResponse intercept(HttpRequest request, byte[] body,
       ClientHttpRequestExecution execution) throws IOException {
-    String stubUrl = ENDPOINT_RESPONSE.entrySet().stream()
-        .filter(entry -> request.getURI().getPath().startsWith(entry.getKey()))
-        .map(Entry::getValue)
-        .findFirst()
-        .orElseThrow();
+    String stubUrl = ENDPOINT_RESPONSE.get(request.getURI().getPath());
     ClassPathResource classPathResource = new ClassPathResource(stubUrl);
       byte[] response = classPathResource.getContentAsByteArray();
     MockClientHttpResponse mockClientHttpResponse = new MockClientHttpResponse(response,

@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -41,6 +42,8 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final PharmacyTokenRepository pharmacyTokenRepository;
   private final PharmacyTokenMapper pharmacyTokenMapper;
   private final RestTemplate restTemplate;
+  @Value("${pharmacy-service.external-api.user-api.user-info}")
+  private String userInfoUrl;
 
   @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
@@ -57,7 +60,7 @@ public class PharmacyServiceImpl implements PharmacyService {
     header.set(HttpHeaders.AUTHORIZATION, token);
     HttpEntity<Void> httpEntity = new HttpEntity<>(header);
     UserInfoRs userInfoRs = restTemplate.exchange(
-        "http://localhost:8082/api/test/user-info/" + token,
+        userInfoUrl,
         HttpMethod.GET,
         httpEntity,
         UserInfoRs.class).getBody();
