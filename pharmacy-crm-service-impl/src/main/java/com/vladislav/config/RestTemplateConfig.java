@@ -1,6 +1,6 @@
 package com.vladislav.config;
 
-import com.vladislav.interceptor.MockApiInterceptor;
+import com.vladislav.interceptor.stub.StubInterceptor;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,9 +12,9 @@ public class RestTemplateConfig {
 
   @Bean
   @Profile("dev")
-  public RestTemplate restTemplate(MockApiInterceptor apiInterceptor) {
+  public RestTemplate restTemplate(StubInterceptor stubInterceptor) {
     RestTemplate restTemplate = new RestTemplate();
-    restTemplate.setInterceptors(List.of(apiInterceptor));
+    restTemplate.setInterceptors(List.of(stubInterceptor));
     return restTemplate;
   }
 

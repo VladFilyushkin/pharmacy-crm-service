@@ -7,11 +7,11 @@ import com.vladislav.client.AuthServiceClient;
 import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
+import com.vladislav.dto.response.UserInfoRs;
 import com.vladislav.entity.Pharmacy;
 import com.vladislav.entity.PharmacyChain;
 import com.vladislav.entity.PharmacyToken;
 import com.vladislav.exception.NotFoundCrmException;
-import com.vladislav.interceptor.MockApiInterceptor;
 import com.vladislav.mapper.PharmacyMapper;
 import com.vladislav.mapper.PharmacyTokenMapper;
 import com.vladislav.repository.PharmacyChainRepository;
@@ -22,6 +22,9 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
@@ -50,10 +53,15 @@ public class PharmacyServiceImpl implements PharmacyService {
     PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token);
     PharmacyToken savedPharmacyToken = pharmacyTokenRepository.save(pharmacyToken);
     savedPharmacy.setPharmacyToken(savedPharmacyToken);
-    String userInfo = restTemplate.getForObject(
-        "http://localhost:8082/api/test/user-info/f050687f-153e-41b6-b08b-0638e2916167"
-        , String.class);
-    log.info("User info from external API: {}", userInfo);
+    HttpHeaders header = new HttpHeaders();
+    header.set(HttpHeaders.AUTHORIZATION, token);
+    HttpEntity<Void> httpEntity = new HttpEntity<>(header);
+    UserInfoRs userInfoRs = restTemplate.exchange(
+        "http://localhost:8082/api/test/user-info/" + token,
+        HttpMethod.GET,
+        httpEntity,
+        UserInfoRs.class).getBody();
+    log.info("User info from external API: {}", userInfoRs);
     return pharmacyMapper.fromEntityToDto(savedPharmacy);
   }
 
