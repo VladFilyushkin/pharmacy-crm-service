@@ -42,6 +42,7 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final PharmacyTokenRepository pharmacyTokenRepository;
   private final PharmacyTokenMapper pharmacyTokenMapper;
   private final RestTemplate restTemplate;
+
   @Value("${pharmacy-service.external-api.user-api.user-info}")
   private String userInfoUrl;
 

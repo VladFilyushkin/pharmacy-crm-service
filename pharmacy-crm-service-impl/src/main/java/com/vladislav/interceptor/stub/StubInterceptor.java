@@ -25,8 +25,8 @@ public class StubInterceptor implements ClientHttpRequestInterceptor {
   @Override
   public ClientHttpResponse intercept(HttpRequest request, byte[] body,
       ClientHttpRequestExecution execution) throws IOException {
-    String stubUrl = ENDPOINT_RESPONSE.get(request.getURI().getPath());
-    ClassPathResource classPathResource = new ClassPathResource(stubUrl);
+    String stubPath = ENDPOINT_RESPONSE.get(request.getURI().getPath());
+    ClassPathResource classPathResource = new ClassPathResource(stubPath);
       byte[] response = classPathResource.getContentAsByteArray();
     MockClientHttpResponse mockClientHttpResponse = new MockClientHttpResponse(response,
         HttpStatus.OK);
