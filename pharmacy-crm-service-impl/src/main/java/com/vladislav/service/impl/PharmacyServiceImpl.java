@@ -7,6 +7,7 @@ import com.vladislav.client.AuthServiceClient;
 import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
+import com.vladislav.dto.response.UserInfoRs;
 import com.vladislav.entity.Pharmacy;
 import com.vladislav.entity.PharmacyChain;
 import com.vladislav.entity.PharmacyToken;
@@ -20,12 +21,18 @@ import com.vladislav.service.PharmacyService;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 @Service
 @RequiredArgsConstructor
-
+@Slf4j
 public class PharmacyServiceImpl implements PharmacyService {
 
   private final PharmacyRepository pharmacyRepository;
@@ -34,6 +41,10 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final AuthServiceClient authServiceClient;
   private final PharmacyTokenRepository pharmacyTokenRepository;
   private final PharmacyTokenMapper pharmacyTokenMapper;
+  private final RestTemplate restTemplate;
+
+  @Value("${pharmacy-service.external-api.user-api.user-info}")
+  private String userInfoUrl;
 
   @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
@@ -46,6 +57,15 @@ public class PharmacyServiceImpl implements PharmacyService {
     PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token);
     PharmacyToken savedPharmacyToken = pharmacyTokenRepository.save(pharmacyToken);
     savedPharmacy.setPharmacyToken(savedPharmacyToken);
+    HttpHeaders header = new HttpHeaders();
+    header.set(HttpHeaders.AUTHORIZATION, token);
+    HttpEntity<Void> httpEntity = new HttpEntity<>(header);
+    UserInfoRs userInfoRs = restTemplate.exchange(
+        userInfoUrl,
+        HttpMethod.GET,
+        httpEntity,
+        UserInfoRs.class).getBody();
+    log.info("User info from external API: {}", userInfoRs);
     return pharmacyMapper.fromEntityToDto(savedPharmacy);
   }
 

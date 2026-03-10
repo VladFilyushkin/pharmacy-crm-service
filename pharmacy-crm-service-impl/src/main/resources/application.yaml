@@ -1,6 +1,8 @@
 spring:
   application:
     name: pharmacy-crm-service-impl
+  profiles:
+    active: dev
   datasource:
     url: jdbc:postgresql://localhost:5432/postgres
     username: postgres
@@ -21,3 +23,8 @@ spring:
             url: http://localhost:8081
             connectTimeout: 60000
             readTimeout: 10000
+pharmacy-service:
+  external-api:
+    user-api:
+      user-info: http://localhost:8082/api/test/user-info/
+
