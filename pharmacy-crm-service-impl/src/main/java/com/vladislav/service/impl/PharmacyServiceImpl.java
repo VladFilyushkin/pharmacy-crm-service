@@ -3,6 +3,8 @@ package com.vladislav.service.impl;
 import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_NOT_FOUND_MESSAGE;
 import static com.vladislav.constants.MessageConstant.PHARMACY_NOT_FOUND_MESSAGE;
 
+import com.vladislav.audit.AuditorAwareImpl;
+import com.vladislav.client.AuthClient;
 import com.vladislav.client.AuthServiceClient;
 import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
@@ -22,13 +24,8 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
 
 @Service
 @RequiredArgsConstructor
@@ -41,10 +38,8 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final AuthServiceClient authServiceClient;
   private final PharmacyTokenRepository pharmacyTokenRepository;
   private final PharmacyTokenMapper pharmacyTokenMapper;
-  private final RestTemplate restTemplate;
-
-  @Value("${pharmacy-service.external-api.user-api.user-info}")
-  private String userInfoUrl;
+  private final AuthClient authClient;
+  private final AuditorAwareImpl auditorAwareImpl;
 
   @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
@@ -52,19 +47,13 @@ public class PharmacyServiceImpl implements PharmacyService {
             pharmacyRq.getPharmacyChainId()).orElseThrow(() ->
             new NotFoundCrmException(String.format(PHARMACY_CHAIN_NOT_FOUND_MESSAGE, pharmacyRq.getPharmacyChainId())));
     Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain);
+    UserInfoRs userInfoRs = authClient.getUserInfo("stub");
+    auditorAwareImpl.setCurrentUserName(userInfoRs.getUserName());
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
     String token = authServiceClient.getToken(savedPharmacy.getId());
     PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token);
     PharmacyToken savedPharmacyToken = pharmacyTokenRepository.save(pharmacyToken);
     savedPharmacy.setPharmacyToken(savedPharmacyToken);
-    HttpHeaders header = new HttpHeaders();
-    header.set(HttpHeaders.AUTHORIZATION, token);
-    HttpEntity<Void> httpEntity = new HttpEntity<>(header);
-    UserInfoRs userInfoRs = restTemplate.exchange(
-        userInfoUrl,
-        HttpMethod.GET,
-        httpEntity,
-        UserInfoRs.class).getBody();
     log.info("User info from external API: {}", userInfoRs);
     return pharmacyMapper.fromEntityToDto(savedPharmacy);
   }

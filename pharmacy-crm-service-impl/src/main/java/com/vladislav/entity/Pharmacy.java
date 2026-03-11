@@ -1,7 +1,11 @@
 package com.vladislav.entity;
 
+import com.vladislav.listener.AuditListener;
+import com.vladislav.listener.Auditable;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,13 +20,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+@EntityListeners(AuditListener.class)
 @Entity
 @Table(name = "pharmacy")
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class Pharmacy {
+public class Pharmacy implements Auditable {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
@@ -50,5 +55,8 @@ public class Pharmacy {
   @OneToOne(fetch =  FetchType.LAZY)
   @JoinColumn(name = "pharmacy_token_id")
   private PharmacyToken  pharmacyToken;
+
+  @Embedded
+  private BaseEntity baseEntity = new BaseEntity();
 
 }
