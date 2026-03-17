@@ -11,7 +11,7 @@ import org.springframework.web.client.RestTemplate;
 
 @Component
 @RequiredArgsConstructor
-public class AuthClient {
+public class UserInfoClient {
 
   private final RestTemplate restTemplate;
 

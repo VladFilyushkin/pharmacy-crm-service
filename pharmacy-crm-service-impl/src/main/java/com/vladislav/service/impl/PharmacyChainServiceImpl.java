@@ -2,8 +2,7 @@ package com.vladislav.service.impl;
 
 import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_IS_ALREADY_EXISTS_MESSAGE;
 
-import com.vladislav.audit.AuditorAwareImpl;
-import com.vladislav.client.AuthClient;
+import com.vladislav.client.UserInfoClient;
 import com.vladislav.dto.request.PharmacyChainRq;
 import com.vladislav.dto.response.PharmacyChainRs;
 import com.vladislav.dto.response.UserInfoRs;
@@ -24,8 +23,7 @@ public class PharmacyChainServiceImpl implements PharmacyChainService {
 
   private final PharmacyChainRepository pharmacyChainRepository;
   private final PharmacyChainMapper pharmacyChainMapper;
-  private final AuthClient authClient;
-  private final AuditorAwareImpl auditorAware;
+  private final UserInfoClient userInfoClient;
 
   @Transactional
   public PharmacyChainRs save(PharmacyChainRq pharmacyChainRq) {
@@ -34,9 +32,8 @@ public class PharmacyChainServiceImpl implements PharmacyChainService {
           throw new EntityExistsException(String.format(PHARMACY_CHAIN_IS_ALREADY_EXISTS_MESSAGE,
               pharmacyChain.getShortName()));
         });
-    PharmacyChain pharmacyChain = pharmacyChainMapper.fromDtoToEntity(pharmacyChainRq);
-    UserInfoRs userInfoRs = authClient.getUserInfo("stub");
-    auditorAware.setCurrentUserName(userInfoRs.getUserName());
+    UserInfoRs userInfoRs = userInfoClient.getUserInfo("stub");
+    PharmacyChain pharmacyChain = pharmacyChainMapper.fromDtoToEntity(pharmacyChainRq, userInfoRs);
     PharmacyChain savedPharmacyChain = pharmacyChainRepository.save(pharmacyChain);
     return pharmacyChainMapper.fromEntityToDto(savedPharmacyChain);
   }
@@ -45,7 +42,5 @@ public class PharmacyChainServiceImpl implements PharmacyChainService {
     List<PharmacyChain> allChains = pharmacyChainRepository.findAll();
     return pharmacyChainMapper.fromEntityListToDtoList(allChains);
   }
-
-
 
 }

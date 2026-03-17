@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 @SpringBootApplication
 @EnableFeignClients
-@EnableJpaAuditing(auditorAwareRef = "auditorAwareImpl")
+@EnableJpaAuditing(dateTimeProviderRef = "dateTimeProvider")
 public class PharmacyCrmServiceImplApplication {
 
   public static void main(String[] args) {

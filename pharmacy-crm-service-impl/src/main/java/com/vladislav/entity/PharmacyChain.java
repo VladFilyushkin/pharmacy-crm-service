@@ -1,7 +1,5 @@
 package com.vladislav.entity;
 
-import com.vladislav.listener.AuditListener;
-import com.vladislav.listener.Auditable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -13,19 +11,18 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.List;
 import java.util.UUID;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-@EntityListeners(AuditListener.class)
+@EntityListeners(AuditingEntityListener.class)
 @Entity
 @Table(name = "pharmacy_chain")
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
-public class PharmacyChain implements Auditable {
+public class PharmacyChain{
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
@@ -53,6 +50,6 @@ public class PharmacyChain implements Auditable {
   private List<Pharmacy> pharmacies;
 
   @Embedded
-  private BaseEntity baseEntity = new BaseEntity();
+  private AuditInfo auditInfo = new AuditInfo();
 
 }

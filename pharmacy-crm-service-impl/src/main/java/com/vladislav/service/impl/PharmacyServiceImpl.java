@@ -3,8 +3,7 @@ package com.vladislav.service.impl;
 import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_NOT_FOUND_MESSAGE;
 import static com.vladislav.constants.MessageConstant.PHARMACY_NOT_FOUND_MESSAGE;
 
-import com.vladislav.audit.AuditorAwareImpl;
-import com.vladislav.client.AuthClient;
+import com.vladislav.client.UserInfoClient;
 import com.vladislav.client.AuthServiceClient;
 import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
@@ -38,17 +37,15 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final AuthServiceClient authServiceClient;
   private final PharmacyTokenRepository pharmacyTokenRepository;
   private final PharmacyTokenMapper pharmacyTokenMapper;
-  private final AuthClient authClient;
-  private final AuditorAwareImpl auditorAwareImpl;
+  private final UserInfoClient userInfoClient;
 
   @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
     PharmacyChain pharmacyChain = pharmacyChainRepository.findById(
             pharmacyRq.getPharmacyChainId()).orElseThrow(() ->
             new NotFoundCrmException(String.format(PHARMACY_CHAIN_NOT_FOUND_MESSAGE, pharmacyRq.getPharmacyChainId())));
-    Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain);
-    UserInfoRs userInfoRs = authClient.getUserInfo("stub");
-    auditorAwareImpl.setCurrentUserName(userInfoRs.getUserName());
+    UserInfoRs userInfoRs = userInfoClient.getUserInfo("stub");
+    Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, userInfoRs);
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
     String token = authServiceClient.getToken(savedPharmacy.getId());
     PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token);
