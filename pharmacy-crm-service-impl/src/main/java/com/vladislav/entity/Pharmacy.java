@@ -10,7 +10,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
@@ -38,7 +37,7 @@ public class Pharmacy {
   @Column(name = "name", nullable = false)
   private String name;
 
-  @Column(name = "inn", nullable = false)
+  @Column(name = "inn", nullable = false, unique = true)
   private Long inn;
 
   @Column(name = "category", nullable = false)
@@ -50,10 +49,6 @@ public class Pharmacy {
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "pharmacy_chain_id")
   private PharmacyChain pharmacyChain;
-
-  @OneToOne(fetch =  FetchType.LAZY)
-  @JoinColumn(name = "pharmacy_token_id")
-  private PharmacyToken  pharmacyToken;
 
   @Embedded
   private AuditInfo auditInfo = new AuditInfo();

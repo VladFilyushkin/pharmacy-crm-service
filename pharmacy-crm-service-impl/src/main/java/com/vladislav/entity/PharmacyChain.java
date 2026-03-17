@@ -34,6 +34,9 @@ public class PharmacyChain{
   @Column(name = "locale", nullable = false)
   private Boolean locale = false;
 
+  @Column(name = "inn", nullable = false)
+  private Long inn;
+
   @Column(name = "short_name", nullable = false)
   private String shortName;
 

@@ -44,13 +44,13 @@ public class PharmacyServiceImpl implements PharmacyService {
     PharmacyChain pharmacyChain = pharmacyChainRepository.findById(
             pharmacyRq.getPharmacyChainId()).orElseThrow(() ->
             new NotFoundCrmException(String.format(PHARMACY_CHAIN_NOT_FOUND_MESSAGE, pharmacyRq.getPharmacyChainId())));
-    UserInfoRs userInfoRs = userInfoClient.getUserInfo("stub");
+
+    String token = authServiceClient.getToken(pharmacyRq.getInn());
+    UserInfoRs userInfoRs = userInfoClient.getUserInfo(token);
     Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, userInfoRs);
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
-    String token = authServiceClient.getToken(savedPharmacy.getId());
-    PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token);
-    PharmacyToken savedPharmacyToken = pharmacyTokenRepository.save(pharmacyToken);
-    savedPharmacy.setPharmacyToken(savedPharmacyToken);
+    PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token, savedPharmacy);
+    pharmacyTokenRepository.save(pharmacyToken);
     log.info("User info from external API: {}", userInfoRs);
     return pharmacyMapper.fromEntityToDto(savedPharmacy);
   }
