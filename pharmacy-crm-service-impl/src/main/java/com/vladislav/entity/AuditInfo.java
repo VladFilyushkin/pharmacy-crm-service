@@ -14,20 +14,20 @@ import org.springframework.data.annotation.LastModifiedDate;
 @Setter
 public class AuditInfo {
 
-  @Column(name = "created_date")
+  @Column(name = "created_date",nullable = false, updatable = false)
   @CreatedDate
   private OffsetDateTime createdDate;
 
-  @Column(name = "updated_date")
+  @Column(name = "updated_date",nullable = false)
   @LastModifiedDate
   private OffsetDateTime updatedDate;
 
   @CreatedBy
-  @Column(name = "created_by", length = 32)
+  @Column(name = "created_by", length = 32, nullable = false, updatable = false)
   private String createdBy;
 
   @LastModifiedBy
-  @Column(name = "updated_by", length = 32)
+  @Column(name = "updated_by", length = 32, nullable = false)
   private String updatedBy;
 
 }
