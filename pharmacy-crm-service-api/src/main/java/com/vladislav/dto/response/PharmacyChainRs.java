@@ -17,6 +17,8 @@ public class PharmacyChainRs {
 
   private Boolean locale;
 
+  private Long inn;
+
   private String shortName;
 
   private String juridicalName;

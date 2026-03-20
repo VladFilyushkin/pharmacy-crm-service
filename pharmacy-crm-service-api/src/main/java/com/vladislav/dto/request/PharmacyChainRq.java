@@ -17,6 +17,9 @@ public class PharmacyChainRq {
   @NotNull(message = "Locale can't be null")
   private Boolean locale;
 
+  @NotNull(message = "INN can't be null")
+  private Long inn;
+
   @NotBlank(message = "Short name can't be null")
   private String shortName;
 

@@ -4,4 +4,4 @@ spring:
     username: postgres
     password: root
   liquibase:
-    enabled: false
+    enabled: true

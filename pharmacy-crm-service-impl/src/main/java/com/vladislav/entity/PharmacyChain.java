@@ -1,7 +1,9 @@
 package com.vladislav.entity;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -9,18 +11,18 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.List;
 import java.util.UUID;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+@EntityListeners(AuditingEntityListener.class)
 @Entity
 @Table(name = "pharmacy_chain")
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
-public class PharmacyChain {
+public class PharmacyChain{
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
@@ -31,6 +33,9 @@ public class PharmacyChain {
 
   @Column(name = "locale", nullable = false)
   private Boolean locale = false;
+
+  @Column(name = "inn", nullable = false)
+  private Long inn;
 
   @Column(name = "short_name", nullable = false)
   private String shortName;
@@ -46,5 +51,8 @@ public class PharmacyChain {
 
   @OneToMany(mappedBy = "pharmacyChain")
   private List<Pharmacy> pharmacies;
+
+  @Embedded
+  private AuditInfo auditInfo = new AuditInfo();
 
 }

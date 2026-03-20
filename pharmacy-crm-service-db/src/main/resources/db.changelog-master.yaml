@@ -5,4 +5,8 @@ databaseChangeLog:
      file: v1/20260221_add_field_region_in_table_pharmacy_chain.sql
   - include:
       file: v1/20260304_add_table_pharmacy_token.sql
+  - include:
+      file: v1/20260311_add_fields_in_pharmacy_and_pharmacy_chain.sql
+  - include:
+     file:  v1/20260317_update_pharmacy_token_table.sql
 

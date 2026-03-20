@@ -1,21 +1,24 @@
 package com.vladislav.entity;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+@EntityListeners(AuditingEntityListener.class)
 @Entity
 @Table(name = "pharmacy")
 @Getter
@@ -34,7 +37,7 @@ public class Pharmacy {
   @Column(name = "name", nullable = false)
   private String name;
 
-  @Column(name = "inn", nullable = false)
+  @Column(name = "inn", nullable = false, unique = true)
   private Long inn;
 
   @Column(name = "category", nullable = false)
@@ -47,8 +50,7 @@ public class Pharmacy {
   @JoinColumn(name = "pharmacy_chain_id")
   private PharmacyChain pharmacyChain;
 
-  @OneToOne(fetch =  FetchType.LAZY)
-  @JoinColumn(name = "pharmacy_token_id")
-  private PharmacyToken  pharmacyToken;
+  @Embedded
+  private AuditInfo auditInfo = new AuditInfo();
 
 }

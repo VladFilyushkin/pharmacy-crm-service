@@ -3,6 +3,7 @@ package com.vladislav.mapper;
 import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
+import com.vladislav.dto.response.UserInfoRs;
 import com.vladislav.entity.Pharmacy;
 import com.vladislav.entity.PharmacyChain;
 import java.util.List;
@@ -21,7 +22,9 @@ public interface PharmacyMapper {
   @Mapping(target = "category", source = "pharmacyRq.category")
   @Mapping(target = "juridicalForm", source = "pharmacyRq.juridicalForm")
   @Mapping(target = "pharmacyChain", source = "pharmacyChain")
-  Pharmacy fromDtoToEntity(PharmacyRq pharmacyRq, PharmacyChain pharmacyChain);
+  @Mapping(target = "auditInfo.createdBy", source = "userInfoRs.userName")
+  @Mapping(target = "auditInfo.updatedBy", source = "userInfoRs.userName")
+  Pharmacy fromDtoToEntity(PharmacyRq pharmacyRq, PharmacyChain pharmacyChain, UserInfoRs userInfoRs);
 
   @Mapping(target = "pharmacyChainId", source = "pharmacyChain.id")
   PharmacyRs fromEntityToDto(Pharmacy pharmacy);
