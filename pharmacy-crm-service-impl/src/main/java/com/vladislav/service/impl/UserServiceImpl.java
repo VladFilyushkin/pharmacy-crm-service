@@ -1,0 +1,41 @@
+package com.vladislav.service.impl;
+
+import com.vladislav.client.AuthServiceClient;
+import com.vladislav.client.UserInfoClient;
+import com.vladislav.dto.response.UserInfoRs;
+import com.vladislav.entity.PharmacyToken;
+import com.vladislav.mapper.PharmacyTokenMapper;
+import com.vladislav.repository.PharmacyTokenRepository;
+import com.vladislav.service.UserService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class UserServiceImpl implements UserService {
+
+  private final AuthServiceClient authServiceClient;
+  private final PharmacyTokenMapper pharmacyTokenMapper;
+  private final PharmacyTokenRepository pharmacyTokenRepository;
+
+  private final UserInfoClient userInfoClient;
+
+
+  @Transactional(propagation = Propagation.REQUIRES_NEW)
+  @Override
+  public String getUserToken(Long inn) {
+    String token = authServiceClient.getToken(inn);
+    PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token, inn);
+    return pharmacyTokenRepository.save(pharmacyToken).getToken();
+  }
+
+  @Override
+  public UserInfoRs getUserInfo(String token) {
+    return userInfoClient.getUserInfo(token);
+  }
+
+}
