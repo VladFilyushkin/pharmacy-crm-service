@@ -3,6 +3,7 @@ package com.vladislav.service.impl;
 import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_NOT_FOUND_MESSAGE;
 import static com.vladislav.constants.MessageConstant.PHARMACY_NOT_FOUND_MESSAGE;
 
+import com.vladislav.constants.MessageService;
 import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
@@ -42,8 +43,7 @@ public class PharmacyServiceImpl implements PharmacyService {
     PharmacyChain pharmacyChain = pharmacyChainRepository.findById(
         pharmacyRq.getPharmacyChainId()).orElseThrow(() ->
         new NotFoundCrmException(
-            String.format(PHARMACY_CHAIN_NOT_FOUND_MESSAGE, pharmacyRq.getPharmacyChainId())));
-
+            MessageService.pharmacyChainIdNotFound(pharmacyRq.getPharmacyChainId())));
     String token = userService.getUserToken(pharmacyRq.getInn());
     UserInfoRs userInfoRs = userService.getUserInfo(token);
     Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, userInfoRs);
