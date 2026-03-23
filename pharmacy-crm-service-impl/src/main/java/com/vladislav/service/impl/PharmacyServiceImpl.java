@@ -3,8 +3,7 @@ package com.vladislav.service.impl;
 import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_NOT_FOUND_MESSAGE;
 import static com.vladislav.constants.MessageConstant.PHARMACY_NOT_FOUND_MESSAGE;
 
-import com.vladislav.client.UserInfoClient;
-import com.vladislav.client.AuthServiceClient;
+import com.vladislav.constants.MessageService;
 import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
@@ -19,6 +18,7 @@ import com.vladislav.repository.PharmacyChainRepository;
 import com.vladislav.repository.PharmacyRepository;
 import com.vladislav.repository.PharmacyTokenRepository;
 import com.vladislav.service.PharmacyService;
+import com.vladislav.service.UserService;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -34,19 +34,18 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final PharmacyRepository pharmacyRepository;
   private final PharmacyChainRepository pharmacyChainRepository;
   private final PharmacyMapper pharmacyMapper;
-  private final AuthServiceClient authServiceClient;
   private final PharmacyTokenRepository pharmacyTokenRepository;
   private final PharmacyTokenMapper pharmacyTokenMapper;
-  private final UserInfoClient userInfoClient;
+  private final UserService userService;
 
   @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
     PharmacyChain pharmacyChain = pharmacyChainRepository.findById(
-            pharmacyRq.getPharmacyChainId()).orElseThrow(() ->
-            new NotFoundCrmException(String.format(PHARMACY_CHAIN_NOT_FOUND_MESSAGE, pharmacyRq.getPharmacyChainId())));
-
-    String token = authServiceClient.getToken(pharmacyRq.getInn());
-    UserInfoRs userInfoRs = userInfoClient.getUserInfo(token);
+        pharmacyRq.getPharmacyChainId()).orElseThrow(() ->
+        new NotFoundCrmException(
+            MessageService.pharmacyChainIdNotFound(pharmacyRq.getPharmacyChainId())));
+    String token = userService.getUserToken(pharmacyRq.getInn());
+    UserInfoRs userInfoRs = userService.getUserInfo(token);
     Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, userInfoRs);
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
     PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token, savedPharmacy);
@@ -80,7 +79,7 @@ public class PharmacyServiceImpl implements PharmacyService {
     pharmacyChainRepository.findById(id).orElseThrow(() ->
         new NotFoundCrmException(String.format(PHARMACY_CHAIN_NOT_FOUND_MESSAGE, id)));
     List<Pharmacy> pharmaciesList = pharmacyRepository.findByPharmacyChainId(id);
-    return  pharmacyMapper.fromEntityListToDtoList(pharmaciesList);
+    return pharmacyMapper.fromEntityListToDtoList(pharmaciesList);
   }
 
 }
