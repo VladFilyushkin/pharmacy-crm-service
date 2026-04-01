@@ -6,11 +6,11 @@ import com.vladislav.dto.request.PharmacyChainRq;
 import com.vladislav.dto.response.PharmacyChainRs;
 import com.vladislav.dto.response.UserInfoRs;
 import com.vladislav.entity.PharmacyChain;
+import com.vladislav.exception.AlreadyExistsCrmException;
 import com.vladislav.mapper.PharmacyChainMapper;
 import com.vladislav.repository.PharmacyChainRepository;
 import com.vladislav.service.PharmacyChainService;
 import com.vladislav.service.UserService;
-import jakarta.persistence.EntityExistsException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,7 +28,7 @@ public class PharmacyChainServiceImpl implements PharmacyChainService {
   public PharmacyChainRs save(PharmacyChainRq pharmacyChainRq) {
     pharmacyChainRepository.findByShortName(pharmacyChainRq.getShortName())
         .ifPresent(pharmacyChain -> {
-          throw new EntityExistsException(String.format(PHARMACY_CHAIN_IS_ALREADY_EXISTS_MESSAGE,
+          throw new AlreadyExistsCrmException(String.format(PHARMACY_CHAIN_IS_ALREADY_EXISTS_MESSAGE,
               pharmacyChain.getShortName()));
         });
     String userToken = userService.getUserToken(pharmacyChainRq.getInn());

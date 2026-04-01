@@ -10,13 +10,10 @@ import com.vladislav.dto.response.PharmacyRs;
 import com.vladislav.dto.response.UserInfoRs;
 import com.vladislav.entity.Pharmacy;
 import com.vladislav.entity.PharmacyChain;
-import com.vladislav.entity.PharmacyToken;
 import com.vladislav.exception.NotFoundCrmException;
 import com.vladislav.mapper.PharmacyMapper;
-import com.vladislav.mapper.PharmacyTokenMapper;
 import com.vladislav.repository.PharmacyChainRepository;
 import com.vladislav.repository.PharmacyRepository;
-import com.vladislav.repository.PharmacyTokenRepository;
 import com.vladislav.service.PharmacyService;
 import com.vladislav.service.UserService;
 import java.util.List;
@@ -34,8 +31,6 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final PharmacyRepository pharmacyRepository;
   private final PharmacyChainRepository pharmacyChainRepository;
   private final PharmacyMapper pharmacyMapper;
-  private final PharmacyTokenRepository pharmacyTokenRepository;
-  private final PharmacyTokenMapper pharmacyTokenMapper;
   private final UserService userService;
 
   @Transactional
@@ -48,8 +43,6 @@ public class PharmacyServiceImpl implements PharmacyService {
     UserInfoRs userInfoRs = userService.getUserInfo(token);
     Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, userInfoRs);
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
-    PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token, savedPharmacy);
-    pharmacyTokenRepository.save(pharmacyToken);
     log.info("User info from external API: {}", userInfoRs);
     return pharmacyMapper.fromEntityToDto(savedPharmacy);
   }

@@ -1,0 +1,26 @@
+server:
+  servlet:
+    context-path: /pharmacy-service
+spring:
+  liquibase:
+    change-log: db.changelog-master.yaml
+  jpa:
+    hibernate:
+      ddl-auto: none
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  cloud:
+    openfeign:
+      client:
+        config:
+          auth-service:
+            url: http://localhost:9092
+
+pharmacy-service:
+  external-api:
+    user-api:
+      user-info: http://localhost:9092/api/test/user-info/
+
+zonky:
+  test:
+    database:
+      provider: zonky

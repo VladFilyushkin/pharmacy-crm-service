@@ -1,5 +1,6 @@
 package com.vladislav.advice;
 
+import com.vladislav.exception.AlreadyExistsCrmException;
 import com.vladislav.exception.NotFoundCrmException;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -14,8 +15,14 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(NotFoundCrmException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
-  public String handleNotFoundCrmException(NotFoundCrmException notFoundCrmException){
-    return notFoundCrmException.getMessage() ;
+  public String handleNotFoundCrmException(NotFoundCrmException notFoundCrmException) {
+    return notFoundCrmException.getMessage();
   }
 
+  @ExceptionHandler(AlreadyExistsCrmException.class)
+  @ResponseStatus(HttpStatus.CONFLICT)
+  public String alreadyExistsCrmException(AlreadyExistsCrmException alreadyExistsCrmException) {
+    return alreadyExistsCrmException.getMessage();
+
+  }
 }

@@ -18,8 +18,4 @@ public interface PharmacyChainController {
   @PostMapping("/save")
   PharmacyChainRs save(@RequestBody @Valid PharmacyChainRq pharmacyChainRq);
 
-
-
-
-
 }
