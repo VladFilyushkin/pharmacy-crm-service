@@ -5,13 +5,20 @@ import static com.vladislav.IntegrationMocks.mockGetToken;
 import static com.vladislav.IntegrationMocks.mockGetUserInfo;
 import static com.vladislav.TestData.getPharmacyChainRqBody;
 import static com.vladislav.TestData.getPharmacyRqBody;
+import static com.vladislav.TestData.getUserInfoBody;
+import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_NOT_FOUND_MESSAGE;
+import static com.vladislav.constants.MessageConstant.PHARMACY_NOT_FOUND_MESSAGE;
+import static com.vladislav.constants.MessageService.pharmacyChainIdNotFound;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
-import com.vladislav.dto.response.PharmacyChainRs;
 import com.vladislav.dto.response.PharmacyRs;
+import com.vladislav.entity.Pharmacy;
+import com.vladislav.entity.PharmacyChain;
+import com.vladislav.mapper.PharmacyChainMapper;
+import com.vladislav.mapper.PharmacyMapper;
 import com.vladislav.repository.PharmacyChainRepository;
 import com.vladislav.repository.PharmacyRepository;
 import io.restassured.http.ContentType;
@@ -27,36 +34,46 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
   private PharmacyChainRepository pharmacyChainRepository;
 
   @Autowired
+  private PharmacyChainMapper pharmacyChainMapper;
+
+  @Autowired
   private PharmacyRepository pharmacyRepository;
 
-  private PharmacyRq pharmacyRq;
+  @Autowired
+  private PharmacyMapper pharmacyMapper;
 
   @BeforeEach
   @SneakyThrows
   void setUp() {
     pharmacyChainRepository.deleteAll();
     pharmacyRepository.deleteAll();
-    mockGetToken();
-    mockGetUserInfo();
-    var pharmacyChainRs = given()
-        .header("Content-Type", "customHeader")
-        .contentType(ContentType.JSON)
-        .body(getPharmacyChainRqBody())
-        .when()
-        .post("/v1/pharmacy-chain/save")
-        .then()
-        .statusCode(200)
-        .extract()
-        .as(PharmacyChainRs.class);
-    var pharmacyChainId = pharmacyChainRepository.findByShortName(pharmacyChainRs.getShortName())
-        .get().getId();
-    pharmacyRq = getPharmacyRqBody();
-    pharmacyRq.setPharmacyChainId(pharmacyChainId);
+  }
+
+  @SneakyThrows
+  private PharmacyChain savePharmacyChain() {
+    return pharmacyChainRepository.save(
+        pharmacyChainMapper.fromDtoToEntity(getPharmacyChainRqBody(), getUserInfoBody()));
+  }
+
+  @SneakyThrows
+  private Pharmacy savePharmacy(PharmacyChain pharmacyChain) {
+    var pharmacyRq = getPharmacyRqBody();
+    pharmacyRq.setPharmacyChainId(pharmacyChain.getId());
+    return pharmacyRepository.save(
+        pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, getUserInfoBody()));
   }
 
   @Test
   @SneakyThrows
   void saveTest() {
+
+    var savedPharmacyChain = savePharmacyChain();
+    var pharmacyRq = getPharmacyRqBody();
+    pharmacyRq.setPharmacyChainId(savedPharmacyChain.getId());
+
+    mockGetToken();
+    mockGetUserInfo();
+
     var response = given()
         .header("Content-Type", "customHeader")
         .contentType(ContentType.JSON)
@@ -69,152 +86,168 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
         .as(PharmacyRs.class);
     var saved = pharmacyRepository.findByInn(response.getInn());
     assertThat(saved).isPresent();
-    assertThat(saved.get().getAddress()).isEqualTo(pharmacyRq.getAddress());
-    assertThat(saved.get().getCategory()).isEqualTo(pharmacyRq.getCategory());
-    assertThat(saved.get().getName()).isEqualTo(pharmacyRq.getName());
-    assertThat(saved.get().getJuridicalForm()).isEqualTo(pharmacyRq.getJuridicalForm());
-    assertThat(saved.get().getInn()).isEqualTo(pharmacyRq.getInn());
-    assertThat(saved.get().getPharmacyChain().getId()).isEqualTo(pharmacyRq.getPharmacyChainId());
+    var existingPharmacy = saved.get();
+    assertEquals(pharmacyRq.getAddress(), existingPharmacy.getAddress());
+    assertEquals(pharmacyRq.getCategory(), existingPharmacy.getCategory());
+    assertEquals(pharmacyRq.getName(), existingPharmacy.getName());
+    assertEquals(pharmacyRq.getJuridicalForm(), existingPharmacy.getJuridicalForm());
+    assertEquals(pharmacyRq.getInn(), existingPharmacy.getInn());
+    assertEquals(pharmacyRq.getPharmacyChainId(), existingPharmacy.getPharmacyChain().getId());
+    assertEquals(pharmacyRq.getAddress(), response.getAddress());
+    assertEquals(pharmacyRq.getCategory(), response.getCategory());
+    assertEquals(pharmacyRq.getName(), response.getName());
+    assertEquals(pharmacyRq.getJuridicalForm(), response.getJuridicalForm());
+    assertEquals(pharmacyRq.getInn(), response.getInn());
+    assertEquals(pharmacyRq.getPharmacyChainId(), response.getPharmacyChainId());
   }
 
   @Test
+  @SneakyThrows
   void saveWhenPharmacyChainIsNotFoundTest() {
+    var pharmacyRq = getPharmacyRqBody();
     pharmacyRq.setPharmacyChainId(UUID.randomUUID());
-    given()
+    var exceptionMessage = given()
         .header("Content-Type", "customHeader")
         .contentType(ContentType.JSON)
         .body(pharmacyRq)
         .when()
         .post("/v1/pharmacy/save")
         .then()
-        .statusCode(400);
+        .statusCode(400)
+        .extract()
+        .asString();
+    assertEquals(pharmacyChainIdNotFound(pharmacyRq.getPharmacyChainId()), exceptionMessage);
   }
 
   @Test
   void getByIdTest() {
-    given()
-        .contentType(ContentType.JSON)
-        .body(pharmacyRq)
-        .when()
-        .post("/v1/pharmacy/save")
-        .then()
-        .statusCode(200);
-    UUID savedId = pharmacyRepository.findByInn(pharmacyRq.getInn()).get().getId();
+    var savedPharmacy = savePharmacy(savePharmacyChain());
     var response = given()
         .when()
-        .get("/v1/pharmacy/get/{id}", savedId)
+        .get("/v1/pharmacy/get/{id}", savedPharmacy.getId())
         .then()
         .statusCode(200)
         .extract()
         .as(PharmacyRs.class);
-    assertThat(response.getName()).isEqualTo(pharmacyRq.getName());
-    assertThat(response.getInn()).isEqualTo(pharmacyRq.getInn());
+    assertEquals(savedPharmacy.getName(), response.getName());
+    assertEquals(savedPharmacy.getInn(), response.getInn());
+    assertEquals(savedPharmacy.getPharmacyChain().getId(), response.getPharmacyChainId());
+    assertEquals(savedPharmacy.getAddress(), response.getAddress());
+    assertEquals(savedPharmacy.getCategory(), response.getCategory());
+    assertEquals(savedPharmacy.getJuridicalForm(), response.getJuridicalForm());
   }
 
   @Test
   void getByIdWhenNotFoundTest() {
-    given()
+    var randomId = UUID.randomUUID();
+    var exceptionMessage = given()
         .when()
-        .get("/v1/pharmacy/get/{id}", UUID.randomUUID())
+        .get("/v1/pharmacy/get/{id}", randomId)
         .then()
-        .statusCode(400);
+        .statusCode(400)
+        .extract()
+        .asString();
+    assertEquals(String.format(PHARMACY_NOT_FOUND_MESSAGE, randomId), exceptionMessage);
   }
 
   @Test
   void updateTest() {
-    given()
-        .header("Content-Type", "customHeader")
-        .contentType(ContentType.JSON)
-        .body(pharmacyRq)
-        .when()
-        .post("/v1/pharmacy/save")
-        .then()
-        .statusCode(200);
-    var id = pharmacyRepository.findByInn(pharmacyRq.getInn()).get().getId();
-    var updatedPharmacyRq = new UpdatedPharmacyRq("New address", "New name", pharmacyRq.getInn(),
+    var savedPharmacy = savePharmacy(savePharmacyChain());
+
+    var updatedPharmacyRq = new UpdatedPharmacyRq("New address", "New name", savedPharmacy.getInn(),
         "b", "OAO");
-    given()
+
+    var response = given()
         .contentType(ContentType.JSON)
         .body(updatedPharmacyRq)
         .when()
-        .put("/v1/pharmacy/update/{id}", id)
+        .put("/v1/pharmacy/update/{id}", savedPharmacy.getId())
         .then()
-        .statusCode(200);
-    var updated = pharmacyRepository.findByInn(pharmacyRq.getInn());
-    assertThat(updated.get().getAddress()).isEqualTo(updatedPharmacyRq.getAddress());
-    assertThat(updated.get().getName()).isEqualTo(updatedPharmacyRq.getName());
+        .statusCode(200)
+        .extract()
+        .as(PharmacyRs.class);
+
+    assertEquals(updatedPharmacyRq.getAddress(), response.getAddress());
+    assertEquals(updatedPharmacyRq.getName(), response.getName());
+    assertEquals(updatedPharmacyRq.getCategory(), response.getCategory());
+    assertEquals(updatedPharmacyRq.getJuridicalForm(), response.getJuridicalForm());
+
   }
 
   @Test
   void updateWhenNotFoundTest() {
-    var updatedPharmacyRq = new UpdatedPharmacyRq("New address", "New name", pharmacyRq.getInn(),
+    var randomId = UUID.randomUUID();
+    var updatedPharmacyRq = new UpdatedPharmacyRq("New address", "New name", 2523523L,
         "b", "OAO");
-    given()
+    var exceptionMessage = given()
         .contentType(ContentType.JSON)
         .body(updatedPharmacyRq)
         .when()
-        .put("/v1/pharmacy/update/{id}", UUID.randomUUID())
+        .put("/v1/pharmacy/update/{id}", randomId)
         .then()
-        .statusCode(400);
+        .statusCode(400)
+        .extract()
+        .asString();
+    assertEquals(String.format(PHARMACY_NOT_FOUND_MESSAGE, randomId), exceptionMessage);
   }
 
   @Test
   void deleteTest() {
-    given()
-        .header("Content-Type", "customHeader")
-        .contentType(ContentType.JSON)
-        .body(pharmacyRq)
-        .when()
-        .post("/v1/pharmacy/save")
-        .then()
-        .statusCode(200);
-    var id = pharmacyRepository.findByInn(pharmacyRq.getInn()).get().getId();
+    var savedPharmacy = savePharmacy(savePharmacyChain());
     given()
         .when()
-        .delete("/v1/pharmacy/delete/{id}", id)
+        .delete("/v1/pharmacy/delete/{id}", savedPharmacy.getId())
         .then()
         .statusCode(200);
-    assertThat(pharmacyRepository.findByInn(pharmacyRq.getInn())).isEmpty();
+    assertThat(pharmacyRepository.findById(savedPharmacy.getId())).isEmpty();
   }
 
   @Test
   void deleteWhenNotFoundTest() {
-    given()
+    var randomId = UUID.randomUUID();
+    var exceptionMessage = given()
         .when()
-        .delete("/v1/pharmacy/delete/{id}", UUID.randomUUID())
+        .delete("/v1/pharmacy/delete/{id}", randomId)
         .then()
-        .statusCode(400);
+        .statusCode(400)
+        .extract()
+        .asString();
+    assertEquals(String.format(PHARMACY_NOT_FOUND_MESSAGE, randomId), exceptionMessage);
   }
 
   @Test
   void getByChainIdTest() {
-    given()
-        .header("Content-Type", "customHeader")
-        .contentType(ContentType.JSON)
-        .body(pharmacyRq)
-        .when()
-        .post("/v1/pharmacy/save")
-        .then()
-        .statusCode(200);
+
+    var savedPharmacy = savePharmacy(savePharmacyChain());
+
     var listPharmacyRs = given()
         .when()
-        .get("v1/pharmacy/get-pharmacy-by-chain/{id}", pharmacyRq.getPharmacyChainId())
+        .get("v1/pharmacy/get-pharmacy-by-chain/{id}", savedPharmacy.getPharmacyChain().getId())
         .then()
         .statusCode(200)
         .extract()
         .as(PharmacyRs[].class);
     assertThat(listPharmacyRs).hasSize(1);
-    assertThat(listPharmacyRs[0].getName()).isEqualTo(pharmacyRq.getName());
-    assertThat(listPharmacyRs[0].getInn()).isEqualTo(pharmacyRq.getInn());
+    assertEquals(savedPharmacy.getName(), listPharmacyRs[0].getName());
+    assertEquals(savedPharmacy.getJuridicalForm(), listPharmacyRs[0].getJuridicalForm());
+    assertEquals(savedPharmacy.getAddress(), listPharmacyRs[0].getAddress());
+    assertEquals(savedPharmacy.getCategory(), listPharmacyRs[0].getCategory());
+    assertEquals(savedPharmacy.getPharmacyChain().getId(), listPharmacyRs[0].getPharmacyChainId());
+    assertEquals(savedPharmacy.getInn(), listPharmacyRs[0].getInn());
+
+
   }
 
   @Test
   void findByChainIdWhenNotFoundTest() {
-    given()
+    var randomId = UUID.randomUUID();
+    var exceptionMessage = given()
         .when()
-        .get("/v1/pharmacy/get-pharmacy-by-chain/{id}", UUID.randomUUID())
+        .get("/v1/pharmacy/get-pharmacy-by-chain/{id}", randomId)
         .then()
-        .statusCode(400);
+        .statusCode(400)
+        .extract()
+        .asString();
+    assertEquals(String.format(PHARMACY_CHAIN_NOT_FOUND_MESSAGE, randomId), exceptionMessage);
   }
-
 }
