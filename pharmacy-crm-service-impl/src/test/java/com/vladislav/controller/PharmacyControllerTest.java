@@ -8,10 +8,10 @@ import static com.vladislav.TestData.getPharmacyRqBody;
 import static com.vladislav.TestData.getUserInfoBody;
 import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_NOT_FOUND_MESSAGE;
 import static com.vladislav.constants.MessageConstant.PHARMACY_NOT_FOUND_MESSAGE;
-import static com.vladislav.constants.MessageService.pharmacyChainIdNotFound;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
@@ -25,6 +25,7 @@ import io.restassured.http.ContentType;
 import java.util.UUID;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -65,15 +66,13 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
 
   @Test
   @SneakyThrows
+  @DisplayName("Успешное сохранение аптеки")
   void saveTest() {
-
     var savedPharmacyChain = savePharmacyChain();
     var pharmacyRq = getPharmacyRqBody();
     pharmacyRq.setPharmacyChainId(savedPharmacyChain.getId());
-
     mockGetToken();
     mockGetUserInfo();
-
     var response = given()
         .header("Content-Type", "customHeader")
         .contentType(ContentType.JSON)
@@ -93,6 +92,7 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
     assertEquals(pharmacyRq.getJuridicalForm(), existingPharmacy.getJuridicalForm());
     assertEquals(pharmacyRq.getInn(), existingPharmacy.getInn());
     assertEquals(pharmacyRq.getPharmacyChainId(), existingPharmacy.getPharmacyChain().getId());
+
     assertEquals(pharmacyRq.getAddress(), response.getAddress());
     assertEquals(pharmacyRq.getCategory(), response.getCategory());
     assertEquals(pharmacyRq.getName(), response.getName());
@@ -103,6 +103,7 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
 
   @Test
   @SneakyThrows
+  @DisplayName("Сохранение аптеки когда id аптечной сети не найден")
   void saveWhenPharmacyChainIsNotFoundTest() {
     var pharmacyRq = getPharmacyRqBody();
     pharmacyRq.setPharmacyChainId(UUID.randomUUID());
@@ -116,10 +117,11 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
         .statusCode(400)
         .extract()
         .asString();
-    assertEquals(pharmacyChainIdNotFound(pharmacyRq.getPharmacyChainId()), exceptionMessage);
+    assertEquals(String.format(PHARMACY_CHAIN_NOT_FOUND_MESSAGE, pharmacyRq.getPharmacyChainId()), exceptionMessage);
   }
 
   @Test
+  @DisplayName("Получение аптеки по id")
   void getByIdTest() {
     var savedPharmacy = savePharmacy(savePharmacyChain());
     var response = given()
@@ -138,6 +140,7 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
   }
 
   @Test
+  @DisplayName("Получение аптеки по id, когда id не найден ")
   void getByIdWhenNotFoundTest() {
     var randomId = UUID.randomUUID();
     var exceptionMessage = given()
@@ -151,6 +154,7 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
   }
 
   @Test
+  @DisplayName("Обновление существующей аптеки")
   void updateTest() {
     var savedPharmacy = savePharmacy(savePharmacyChain());
 
@@ -175,6 +179,7 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
   }
 
   @Test
+  @DisplayName("Обновление существующей аптеки, когда она не найдена")
   void updateWhenNotFoundTest() {
     var randomId = UUID.randomUUID();
     var updatedPharmacyRq = new UpdatedPharmacyRq("New address", "New name", 2523523L,
@@ -192,6 +197,7 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
   }
 
   @Test
+  @DisplayName("Успешное удаление аптеки")
   void deleteTest() {
     var savedPharmacy = savePharmacy(savePharmacyChain());
     given()
@@ -199,10 +205,11 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
         .delete("/v1/pharmacy/delete/{id}", savedPharmacy.getId())
         .then()
         .statusCode(200);
-    assertThat(pharmacyRepository.findById(savedPharmacy.getId())).isEmpty();
+    assertTrue(pharmacyRepository.findById(savedPharmacy.getId()).isEmpty());
   }
 
   @Test
+  @DisplayName("Удаление аптеки когда она не найдена")
   void deleteWhenNotFoundTest() {
     var randomId = UUID.randomUUID();
     var exceptionMessage = given()
@@ -216,6 +223,7 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
   }
 
   @Test
+  @DisplayName("Получение списка аптек по id аптечной сети")
   void getByChainIdTest() {
 
     var savedPharmacy = savePharmacy(savePharmacyChain());
@@ -239,6 +247,7 @@ class PharmacyControllerTest extends AbstractIntegrationControllerTest {
   }
 
   @Test
+  @DisplayName("Получение списка аптек по id аптечной сети, когда id не найден")
   void findByChainIdWhenNotFoundTest() {
     var randomId = UUID.randomUUID();
     var exceptionMessage = given()
