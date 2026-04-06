@@ -8,5 +8,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface PharmacyChainRepository extends JpaRepository<PharmacyChain, UUID> {
 
   Optional<PharmacyChain> findByShortName(String shortName);
-
+  Long countByShortName(String shortName);
 }

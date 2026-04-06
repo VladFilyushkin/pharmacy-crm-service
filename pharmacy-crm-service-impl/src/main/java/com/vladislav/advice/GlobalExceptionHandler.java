@@ -14,8 +14,8 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(NotFoundCrmException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
-  public String handleNotFoundCrmException(NotFoundCrmException notFoundCrmException){
-    return notFoundCrmException.getMessage() ;
+  public String handleNotFoundCrmException(NotFoundCrmException notFoundCrmException) {
+    return notFoundCrmException.getMessage();
   }
 
 }

@@ -19,15 +19,15 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class StubInterceptor implements ClientHttpRequestInterceptor {
 
-  private static final Map<String,String> ENDPOINT_RESPONSE = Map.of(
-      "/api/test/user-info/","stub/user-info.json");
+  private static final Map<String, String> ENDPOINT_RESPONSE = Map.of(
+      "/api/test/user-info/", "stub/user-info.json");
 
   @Override
   public ClientHttpResponse intercept(HttpRequest request, byte[] body,
       ClientHttpRequestExecution execution) throws IOException {
     String stubPath = ENDPOINT_RESPONSE.get(request.getURI().getPath());
     ClassPathResource classPathResource = new ClassPathResource(stubPath);
-      byte[] response = classPathResource.getContentAsByteArray();
+    byte[] response = classPathResource.getContentAsByteArray();
     MockClientHttpResponse mockClientHttpResponse = new MockClientHttpResponse(response,
         HttpStatus.OK);
     mockClientHttpResponse.getHeaders().setContentType(MediaType.APPLICATION_JSON);
