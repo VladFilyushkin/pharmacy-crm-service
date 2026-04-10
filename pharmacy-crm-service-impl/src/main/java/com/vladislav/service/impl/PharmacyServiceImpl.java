@@ -35,22 +35,23 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final PharmacyMapper pharmacyMapper;
   private final UserService userService;
 
-    @Transactional
-    public PharmacyRs save(PharmacyRq pharmacyRq) {
-      PharmacyChain pharmacyChain = pharmacyChainRepository.findById(
-          pharmacyRq.getPharmacyChainId()).orElseThrow(() ->
-          new NotFoundCrmException(
-              MessageService.pharmacyChainIdNotFound(pharmacyRq.getPharmacyChainId())));
-      pharmacyRepository.findByInn(pharmacyRq.getInn()).ifPresent(pharmacy -> {
-        throw new BadRequestException(String.format(PHARMACY_ALREADY_EXISTS_MESSAGE, pharmacy.getInn()));
-      });
-      String token = userService.getUserToken(pharmacyRq.getInn());
-      UserInfoRs userInfoRs = userService.getUserInfo(token);
-      Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, userInfoRs);
-      Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
-      log.info("User info from external API: {}", userInfoRs);
-      return pharmacyMapper.fromEntityToDto(savedPharmacy);
-    }
+  @Transactional
+  public PharmacyRs save(PharmacyRq pharmacyRq) {
+    PharmacyChain pharmacyChain = pharmacyChainRepository.findById(
+        pharmacyRq.getPharmacyChainId()).orElseThrow(() ->
+        new NotFoundCrmException(
+            MessageService.pharmacyChainIdNotFound(pharmacyRq.getPharmacyChainId())));
+    pharmacyRepository.findByInn(pharmacyRq.getInn()).ifPresent(pharmacy -> {
+      throw new BadRequestException(
+          String.format(PHARMACY_ALREADY_EXISTS_MESSAGE, pharmacy.getInn()));
+    });
+    String token = userService.getUserToken(pharmacyRq.getInn());
+    UserInfoRs userInfoRs = userService.getUserInfo(token);
+    Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, userInfoRs);
+    Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
+    log.info("User info from external API: {}", userInfoRs);
+    return pharmacyMapper.fromEntityToDto(savedPharmacy);
+  }
 
   public PharmacyRs findById(UUID id) {
     Pharmacy pharmacy = pharmacyRepository.findById(id).orElseThrow(() ->
