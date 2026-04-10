@@ -39,4 +39,9 @@ public class UserServiceImpl implements UserService {
     return userInfoClient.getUserInfo(token);
   }
 
+  @Override
+  public String getTokenByInn(Long inn){
+    return authServiceClient.getToken(inn);
+  }
+
 }
