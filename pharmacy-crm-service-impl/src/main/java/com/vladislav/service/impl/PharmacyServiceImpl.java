@@ -1,5 +1,6 @@
 package com.vladislav.service.impl;
 
+import static com.vladislav.constants.MessageConstant.PHARMACY_ALREADY_EXISTS_MESSAGE;
 import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_NOT_FOUND_MESSAGE;
 import static com.vladislav.constants.MessageConstant.PHARMACY_NOT_FOUND_MESSAGE;
 
@@ -10,6 +11,7 @@ import com.vladislav.dto.response.PharmacyRs;
 import com.vladislav.dto.response.UserInfoRs;
 import com.vladislav.entity.Pharmacy;
 import com.vladislav.entity.PharmacyChain;
+import com.vladislav.exception.BadRequestException;
 import com.vladislav.exception.NotFoundCrmException;
 import com.vladislav.mapper.PharmacyMapper;
 import com.vladislav.repository.PharmacyChainRepository;
@@ -33,19 +35,22 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final PharmacyMapper pharmacyMapper;
   private final UserService userService;
 
-  @Transactional
-  public PharmacyRs save(PharmacyRq pharmacyRq) {
-    PharmacyChain pharmacyChain = pharmacyChainRepository.findById(
-        pharmacyRq.getPharmacyChainId()).orElseThrow(() ->
-        new NotFoundCrmException(
-            MessageService.pharmacyChainIdNotFound(pharmacyRq.getPharmacyChainId())));
-    String token = userService.getUserToken(pharmacyRq.getInn());
-    UserInfoRs userInfoRs = userService.getUserInfo(token);
-    Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, userInfoRs);
-    Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
-    log.info("User info from external API: {}", userInfoRs);
-    return pharmacyMapper.fromEntityToDto(savedPharmacy);
-  }
+    @Transactional
+    public PharmacyRs save(PharmacyRq pharmacyRq) {
+      PharmacyChain pharmacyChain = pharmacyChainRepository.findById(
+          pharmacyRq.getPharmacyChainId()).orElseThrow(() ->
+          new NotFoundCrmException(
+              MessageService.pharmacyChainIdNotFound(pharmacyRq.getPharmacyChainId())));
+      pharmacyRepository.findByInn(pharmacyRq.getInn()).ifPresent(pharmacy -> {
+        throw new BadRequestException(String.format(PHARMACY_ALREADY_EXISTS_MESSAGE, pharmacy.getInn()));
+      });
+      String token = userService.getUserToken(pharmacyRq.getInn());
+      UserInfoRs userInfoRs = userService.getUserInfo(token);
+      Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, userInfoRs);
+      Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
+      log.info("User info from external API: {}", userInfoRs);
+      return pharmacyMapper.fromEntityToDto(savedPharmacy);
+    }
 
   public PharmacyRs findById(UUID id) {
     Pharmacy pharmacy = pharmacyRepository.findById(id).orElseThrow(() ->

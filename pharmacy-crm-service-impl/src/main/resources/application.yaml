@@ -12,6 +12,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: none
+    show-sql: true
   cloud:
     openfeign:
       client:
@@ -27,4 +28,8 @@ pharmacy-service:
   external-api:
     user-api:
       user-info: http://localhost:8082/api/test/user-info/
-
+logging:
+  level:
+    org:
+      hibernate:
+        sql: debug

@@ -21,7 +21,6 @@ public class UserServiceImpl implements UserService {
   private final AuthServiceClient authServiceClient;
   private final PharmacyTokenMapper pharmacyTokenMapper;
   private final PharmacyTokenRepository pharmacyTokenRepository;
-
   private final UserInfoClient userInfoClient;
 
 
