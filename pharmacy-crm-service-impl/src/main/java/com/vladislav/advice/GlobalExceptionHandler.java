@@ -1,5 +1,6 @@
 package com.vladislav.advice;
 
+import com.vladislav.exception.BadRequestException;
 import com.vladislav.exception.NotFoundCrmException;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -16,6 +17,12 @@ public class GlobalExceptionHandler {
   @ResponseStatus(HttpStatus.BAD_REQUEST)
   public String handleNotFoundCrmException(NotFoundCrmException notFoundCrmException) {
     return notFoundCrmException.getMessage();
+  }
+
+  @ExceptionHandler(BadRequestException.class)
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  public String handleBadRequestException(BadRequestException badRequestException) {
+    return badRequestException.getMessage();
   }
 
 }
