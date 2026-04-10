@@ -9,6 +9,7 @@ import com.vladislav.repository.PharmacyTokenRepository;
 import com.vladislav.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ public class UserServiceImpl implements UserService {
 
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   @Override
+  @Cacheable(cacheNames = "userToken",key = "#inn")
   public String getUserToken(Long inn) {
     String token = authServiceClient.getToken(inn);
     PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token, inn);
