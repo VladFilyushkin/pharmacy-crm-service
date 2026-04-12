@@ -6,5 +6,6 @@ public interface UserService {
 
   String getUserToken(Long inn);
   UserInfoRs getUserInfo(String token);
+  String getTokenByInn(Long inn);
 
 }
