@@ -2,6 +2,7 @@ package com.vladislav.service.impl;
 
 import com.vladislav.client.AuthServiceClient;
 import com.vladislav.client.UserInfoClient;
+import com.vladislav.dto.UpdateTokenRq;
 import com.vladislav.dto.response.UserInfoRs;
 import com.vladislav.entity.PharmacyToken;
 import com.vladislav.mapper.PharmacyTokenMapper;
@@ -29,7 +30,9 @@ public class UserServiceImpl implements UserService {
   @Override
   @Cacheable(cacheNames = "userToken",key = "#inn")
   public String getUserToken(Long inn) {
+    log.info("Calling auth-service for inn: {}", inn);
     String token = authServiceClient.getToken(inn);
+    log.info("Received token: {}", token);
     PharmacyToken pharmacyToken = pharmacyTokenMapper.fromStringToEntity(token, inn);
     return pharmacyTokenRepository.save(pharmacyToken).getToken();
   }
@@ -43,5 +46,11 @@ public class UserServiceImpl implements UserService {
   public String getTokenByInn(Long inn){
     return authServiceClient.getToken(inn);
   }
+
+  @Override
+  public String updateToken(UpdateTokenRq updateTokenRq) {
+    return authServiceClient.updateToken(updateTokenRq);
+  }
+
 
 }
