@@ -10,6 +10,7 @@ import com.vladislav.repository.PharmacyTokenRepository;
 import com.vladislav.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -48,7 +49,9 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
+  @CacheEvict(cacheNames = "userToken",allEntries = true)
   public String updateToken(UpdateTokenRq updateTokenRq) {
+    log.info("Evicting userToken cache");
     return authServiceClient.updateToken(updateTokenRq);
   }
 
