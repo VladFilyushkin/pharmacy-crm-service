@@ -37,6 +37,7 @@ public class PharmacyServiceImpl implements PharmacyService {
 
   @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
+    log.info("Saving pharmacy with inn: {}", pharmacyRq.getInn());
     PharmacyChain pharmacyChain = pharmacyChainRepository.findById(
         pharmacyRq.getPharmacyChainId()).orElseThrow(() ->
         new NotFoundCrmException(
@@ -50,10 +51,12 @@ public class PharmacyServiceImpl implements PharmacyService {
     Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, userInfoRs);
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
     log.info("User info from external API: {}", userInfoRs);
+    log.info("Pharmacy saved successfully with inn: {}", pharmacyRq.getInn());
     return pharmacyMapper.fromEntityToDto(savedPharmacy);
   }
 
   public PharmacyRs findById(UUID id) {
+    log.info("Getting pharmacy by id: {}", id);
     Pharmacy pharmacy = pharmacyRepository.findById(id).orElseThrow(() ->
         new NotFoundCrmException(String.format(PHARMACY_NOT_FOUND_MESSAGE, id)));
     return pharmacyMapper.fromEntityToDto(pharmacy);
@@ -61,6 +64,7 @@ public class PharmacyServiceImpl implements PharmacyService {
 
   @Transactional
   public PharmacyRs update(UUID id, UpdatedPharmacyRq pharmacyRq) {
+    log.info("Updating pharmacy with id: {}", id);
     Pharmacy pharmacy = pharmacyRepository.findById(id).orElseThrow(() ->
         new NotFoundCrmException(String.format(PHARMACY_NOT_FOUND_MESSAGE, id)));
     pharmacyMapper.updatePharmacyFromDto(pharmacyRq, pharmacy);
@@ -69,12 +73,14 @@ public class PharmacyServiceImpl implements PharmacyService {
 
   @Transactional
   public void delete(UUID id) {
+    log.info("Deleting pharmacy with id: {}", id);
     pharmacyRepository.findById(id).orElseThrow(() ->
         new NotFoundCrmException(String.format(PHARMACY_NOT_FOUND_MESSAGE, id)));
     pharmacyRepository.deleteById(id);
   }
 
   public List<PharmacyRs> findByPharmacyChainId(UUID id) {
+    log.info("Getting pharmacies by chain id: {}", id);
     pharmacyChainRepository.findById(id).orElseThrow(() ->
         new NotFoundCrmException(String.format(PHARMACY_CHAIN_NOT_FOUND_MESSAGE, id)));
     List<Pharmacy> pharmaciesList = pharmacyRepository.findByPharmacyChainId(id);
