@@ -54,7 +54,6 @@ public class UserServiceImpl implements UserService {
   @CacheEvict(cacheNames = "userToken",allEntries = true)
   public String updateToken(UpdateTokenRq updateTokenRq) {
     log.info("Updating token for inn: {}", updateTokenRq.getInn());
-    log.info("Token updated successfully for inn: {}", updateTokenRq.getInn());
     return authServiceClient.updateToken(updateTokenRq);
   }
 
