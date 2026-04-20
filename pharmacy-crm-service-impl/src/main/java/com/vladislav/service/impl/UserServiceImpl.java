@@ -40,18 +40,20 @@ public class UserServiceImpl implements UserService {
 
   @Override
   public UserInfoRs getUserInfo(String token) {
+    log.info("Calling user-info for user by token: {}", token);
     return userInfoClient.getUserInfo(token);
   }
 
   @Override
   public String getTokenByInn(Long inn){
+    log.info("Getting token by inn: {}", inn);
     return authServiceClient.getToken(inn);
   }
 
   @Override
   @CacheEvict(cacheNames = "userToken",allEntries = true)
   public String updateToken(UpdateTokenRq updateTokenRq) {
-    log.info("Evicting userToken cache");
+    log.info("Updating token for inn: {}", updateTokenRq.getInn());
     return authServiceClient.updateToken(updateTokenRq);
   }
 
