@@ -1,10 +1,12 @@
 package com.vladislav.service.impl;
 
+import static com.vladislav.constants.KafkaTopic.PHARMACY_CREATED;
 import static com.vladislav.constants.MessageConstant.PHARMACY_ALREADY_EXISTS_MESSAGE;
 import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_NOT_FOUND_MESSAGE;
 import static com.vladislav.constants.MessageConstant.PHARMACY_NOT_FOUND_MESSAGE;
 
 import com.vladislav.constants.MessageService;
+import com.vladislav.dto.event.PharmacyEvent;
 import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
@@ -13,6 +15,7 @@ import com.vladislav.entity.Pharmacy;
 import com.vladislav.entity.PharmacyChain;
 import com.vladislav.exception.BadRequestException;
 import com.vladislav.exception.NotFoundCrmException;
+import com.vladislav.kafka.PharmacyKafkaProducer;
 import com.vladislav.mapper.PharmacyMapper;
 import com.vladislav.repository.PharmacyChainRepository;
 import com.vladislav.repository.PharmacyRepository;
@@ -34,6 +37,7 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final PharmacyChainRepository pharmacyChainRepository;
   private final PharmacyMapper pharmacyMapper;
   private final UserService userService;
+  private final PharmacyKafkaProducer kafkaProducer;
 
   @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
@@ -53,6 +57,11 @@ public class PharmacyServiceImpl implements PharmacyService {
     UserInfoRs userInfoRs = userService.getUserInfo(token);
     Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, userInfoRs);
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
+    kafkaProducer.sendEvent(PHARMACY_CREATED, PharmacyEvent.builder()
+            .pharmacyId(savedPharmacy.getId())
+            .inn(savedPharmacy.getInn())
+            .eventType("CREATED")
+            .build());
     log.info("User info from external API: {}", userInfoRs);
     log.info("Pharmacy saved successfully with inn: {}", pharmacyRq.getInn());
     return pharmacyMapper.fromEntityToDto(savedPharmacy);
