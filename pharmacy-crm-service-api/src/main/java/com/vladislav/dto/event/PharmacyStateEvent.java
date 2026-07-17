@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class PharmacyEvent {
+public class PharmacyStateEvent {
 
   private UUID pharmacyId;
   private Long inn;

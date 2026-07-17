@@ -13,7 +13,7 @@ spring:
       client:
         config:
           auth-service:
-            url: http://localhost:9092
+            url: http://localhost:9094
 
 pharmacy-service:
   external-api:

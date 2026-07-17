@@ -40,12 +40,21 @@ spring:
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       properties:
         spring.json.add.type.headers: false
+
 pharmacy-service:
   external-api:
     user-api:
       user-info: http://localhost:8082/api/test/user-info/
+  kafka:
+    topics:
+      pharmacy-topic: crm.pharmacy-event-topic
+
 logging:
   level:
     org:
       hibernate:
         sql: debug
+      apache:
+        kafka: DEBUG
+      springframework:
+        kafka: DEBUG

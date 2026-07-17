@@ -12,17 +12,20 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.vladislav.dto.event.PharmacyStateEvent;
 import com.vladislav.dto.response.PharmacyRs;
 import com.vladislav.exception.NotFoundCrmException;
 import com.vladislav.mapper.PharmacyMapper;
 import com.vladislav.repository.PharmacyChainRepository;
 import com.vladislav.repository.PharmacyRepository;
+import com.vladislav.service.impl.PharmacyEventService;
 import com.vladislav.service.impl.PharmacyServiceImpl;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -39,6 +42,8 @@ class PharmacyServiceImplTest {
   private PharmacyMapper pharmacyMapper;
   @Mock
   private UserService userService;
+  @Mock
+  private PharmacyEventService kafkaProducer;
 
   @InjectMocks
   private PharmacyServiceImpl pharmacyServiceImpl;
@@ -61,6 +66,8 @@ class PharmacyServiceImplTest {
     Mockito.when(pharmacyRepository.save(pharmacy)).thenReturn(pharmacy);
     Mockito.when(pharmacyMapper.fromEntityToDto(pharmacy)).thenReturn(pharmacyRs);
     var result = pharmacyServiceImpl.save(pharmacyRq);
+    ArgumentCaptor<PharmacyStateEvent> eventCaptor = ArgumentCaptor.forClass(PharmacyStateEvent.class);
+    verify(kafkaProducer, times(1)).sendEvent(eventCaptor.capture());
     assertEquals(pharmacyRs.getAddress(), result.getAddress());
     assertEquals(pharmacyRs.getName(), result.getName());
     assertEquals(pharmacyRs.getInn(), result.getInn());
