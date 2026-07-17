@@ -5,6 +5,7 @@ import static com.vladislav.constants.MessageConstant.PHARMACY_CHAIN_NOT_FOUND_M
 import static com.vladislav.constants.MessageConstant.PHARMACY_NOT_FOUND_MESSAGE;
 
 import com.vladislav.constants.MessageService;
+import com.vladislav.dto.event.PharmacyStateEvent;
 import com.vladislav.dto.request.PharmacyRq;
 import com.vladislav.dto.request.UpdatedPharmacyRq;
 import com.vladislav.dto.response.PharmacyRs;
@@ -34,6 +35,7 @@ public class PharmacyServiceImpl implements PharmacyService {
   private final PharmacyChainRepository pharmacyChainRepository;
   private final PharmacyMapper pharmacyMapper;
   private final UserService userService;
+  private final PharmacyEventService kafkaProducer;
 
   @Transactional
   public PharmacyRs save(PharmacyRq pharmacyRq) {
@@ -53,6 +55,11 @@ public class PharmacyServiceImpl implements PharmacyService {
     UserInfoRs userInfoRs = userService.getUserInfo(token);
     Pharmacy pharmacy = pharmacyMapper.fromDtoToEntity(pharmacyRq, pharmacyChain, userInfoRs);
     Pharmacy savedPharmacy = pharmacyRepository.save(pharmacy);
+    kafkaProducer.sendEvent(PharmacyStateEvent.builder()
+            .pharmacyId(savedPharmacy.getId())
+            .inn(savedPharmacy.getInn())
+            .eventType("CREATED")
+            .build());
     log.info("User info from external API: {}", userInfoRs);
     log.info("Pharmacy saved successfully with inn: {}", pharmacyRq.getInn());
     return pharmacyMapper.fromEntityToDto(savedPharmacy);

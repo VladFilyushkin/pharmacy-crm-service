@@ -13,7 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@AutoConfigureWireMock(port = 9092)
+@AutoConfigureWireMock(port = 9094)
 @AutoConfigureEmbeddedDatabase(provider = AutoConfigureEmbeddedDatabase.DatabaseProvider.ZONKY, refresh = RefreshMode.BEFORE_CLASS, type = DatabaseType.POSTGRES)
 @ActiveProfiles({"test", "dev"})
 public abstract class AbstractIntegrationControllerTest {
